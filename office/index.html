@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>IDP · Office</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f2f0ea;color:#161616;font-size:16px}
+header{position:sticky;top:0;z-index:5;background:#161616;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 0}
+.brand{font-size:11px;letter-spacing:2px;color:#f2b632;font-weight:800}
+.who{font-size:18px;font-weight:700;margin:2px 0 8px}
+nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:8px}
+nav button{flex:0 0 auto;background:#2b2b2b;color:#ddd;border:0;border-radius:18px;padding:8px 12px;font-size:14px;font-weight:600}
+nav button.on{background:#f2b632;color:#161616}
+nav button i{font-style:normal;background:#444;color:#fff;border-radius:9px;padding:0 6px;margin-left:4px;font-size:12px}
+nav button.on i{background:#161616}
+main{padding:12px;max-width:820px;margin:0 auto;padding-bottom:80px}
+.find{display:flex;gap:6px;margin-bottom:12px}
+.find input{flex:1;font-size:17px;padding:11px;border:1px solid #bbb;border-radius:10px}
+.find button,.btn{padding:11px 14px;border:0;border-radius:10px;background:#161616;color:#fff;font-weight:700;font-size:15px}
+.btn.alt{background:#fff;color:#161616;border:1px solid #bbb}
+.btn.gold{background:#f2b632;color:#161616}
+.btn.green{background:#2e7d32}
+.btn:disabled{opacity:.5}
+.card{background:#fff;border-radius:12px;padding:12px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.08);display:flex;gap:10px;align-items:center;cursor:pointer}
+.card .tg{font-weight:800;font-size:15px;min-width:78px}
+.card .tg.none{color:#c62828}
+.card .bd{flex:1;min-width:0}
+.card .bd b{display:block;font-size:15px}
+.card .bd span{display:block;font-size:13px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .pr{font-weight:800;text-align:right;font-size:15px}
+.card .pr small{display:block;font-weight:600;color:#888;font-size:11px}
+.grp{font-size:12px;letter-spacing:1px;color:#777;font-weight:800;margin:14px 2px 6px;text-transform:uppercase}
+.empty{padding:30px 10px;text-align:center;color:#777}
+.msg{padding:40px 16px;text-align:center}
+.msg b{display:block;font-size:20px;margin-bottom:8px}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:10px;padding:2px 8px;background:#eee;color:#333}
+.pill.fast{background:#e8f5e9;color:#1b5e20}
+.sec{background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.sec h3{margin:0 0 10px;font-size:14px;letter-spacing:1px;text-transform:uppercase;color:#555}
+.sec.now{outline:3px solid #f2b632}
+.big{font-size:28px;font-weight:900;letter-spacing:1px}
+.sub{color:#555;font-size:14px;margin-top:2px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.kv div{background:#f6f5f1;border-radius:8px;padding:8px}
+.kv small{display:block;font-size:11px;color:#777;font-weight:700;text-transform:uppercase}
+.kv b{font-size:16px}
+.steps{display:flex;gap:4px;margin:10px 0 4px;flex-wrap:wrap}
+.steps span{font-size:12px;padding:4px 8px;border-radius:10px;background:#eee;color:#888;font-weight:700}
+.steps span.done{background:#e8f5e9;color:#2e7d32}
+.steps span.cur{background:#f2b632;color:#161616}
+.fld{display:block;margin-bottom:10px}
+.fld>span{display:block;font-size:12px;font-weight:700;color:#666;margin-bottom:4px;text-transform:uppercase}
+.fld input,.fld textarea,.fld select{width:100%;font-size:16px;padding:10px;border:1px solid #bbb;border-radius:8px;font-family:inherit}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:9px 14px;border-radius:18px;border:1px solid #bbb;background:#fff;font-weight:700;font-size:15px}
+.chip.on{background:#161616;color:#fff;border-color:#161616}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.pics figure{margin:0;position:relative}
+.pics img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#ddd;cursor:zoom-in}
+.pics figcaption{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;padding:1px 6px;border-radius:6px}
+.copy{position:relative}
+.copy pre{white-space:pre-wrap;background:#f6f5f1;border-radius:8px;padding:10px;margin:0 0 6px;font-family:inherit;font-size:15px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.bigpic{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:50;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.bigpic img{max-width:100%;max-height:90vh}
+.bigpic span{color:#fff;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:20px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:92%;z-index:60}
+#toast.on{opacity:1}
+.back{background:none;border:0;font-size:15px;font-weight:700;padding:4px 0 10px;color:#161616}
+.warn{background:#fff3e0;border-radius:8px;padding:8px 10px;font-size:14px;margin-bottom:8px}
+#print{display:none}
+@media print{
+  body{background:#fff}
+  header,main,#toast{display:none!important}
+  #print{display:block}
+  .lab{display:flex;align-items:center;gap:.06in;overflow:hidden;break-inside:avoid;page-break-inside:avoid;font-family:Arial,Helvetica,sans-serif;color:#000}
+  .lab svg{display:block;flex:0 0 auto}
+  .lab .t small{display:block;font-size:7pt;font-weight:700;letter-spacing:.5px}
+  .lab .t b{display:block;font-weight:900;line-height:1}
+  .lab .t i{display:block;font-style:normal;font-size:6pt}
+  .thermal .lab{width:2.25in;height:1.25in;padding:.08in .1in;page-break-after:always;break-after:page}
+  .thermal .lab svg{width:1.05in;height:1.05in}
+  .thermal .lab .t b{font-size:26pt}
+  .sheet{display:grid;grid-template-columns:repeat(3,2.625in);grid-auto-rows:1in;column-gap:.125in}
+  .sheet .lab{width:2.625in;height:1in;padding:.06in .12in}
+  .sheet .lab svg{width:.86in;height:.86in}
+  .sheet .lab .t b{font-size:24pt}
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
+</head>
+<body>
+<header><div class="brand">IN DEMAND PARTS CO. · OFFICE</div><div class="who" id="who">Loading…</div><nav id="nav"></nav></header>
+<main id="mn"></main>
+<div id="print"></div>
+<style id="pagestyle"></style>
+<div id="toast"></div>
+<script>
+(()=>{
+const API='https://wppatpbuwdvnpflthluu.supabase.co/functions/v1/office';
+const SITE='https://indemandparts.github.io/office/';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>n==null||n===''?'—':'$'+Math.round(Number(n));
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600);}
+// office key: arrives once as ?k=…, then lives on this device only
+let K=''; try{ const u=new URL(location.href), qk=u.searchParams.get('k'); if(qk&&/^[0-9a-f]{36}$/.test(qk)){ localStorage.setItem('idp_office_k',qk); u.searchParams.delete('k'); history.replaceState(null,'',u.pathname+u.search+u.hash); } K=localStorage.getItem('idp_office_k')||''; }catch(e){}
+async function call(body){
+  const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({k:K},body))});
+  let j={}; try{ j=await r.json(); }catch(e){}
+  if(!r.ok||j.error) throw new Error(j.error||'Network problem — try again');
+  return j;
+}
+let H=null, tab='in', P=null;
+const TABS=[['in','Incoming'],['shelf','Clean & photo'],['list','Ready to list'],['live','Listed'],['ship','Sold — ship'],['tags','Tags']];
+const inTab={in:x=>x.status==='to inspect',shelf:x=>['logged','cleaned','cataloged'].includes(x.status),list:x=>x.status==='ready to list',live:x=>x.status==='listed',ship:x=>x.status==='sold'&&!x.shipped_at};
+const STEPS=[['to inspect','Check in'],['logged','Clean'],['cleaned','Photos'],['cataloged','Price'],['ready to list','List'],['listed','Sell'],['sold','Ship']];
+function nav(){ $('#nav').innerHTML=TABS.map(([k,l])=>{ const n=inTab[k]?H.parts.filter(inTab[k]).length:H.unused_tags; return '<button data-tab="'+k+'" class="'+(tab===k&&!P?'on':'')+'">'+l+(n!=null?'<i>'+n+'</i>':'')+'</button>'; }).join(''); }
+function findBar(){ return '<form class="find" id="findf"><input id="findi" inputmode="text" placeholder="Tag number (or scan the QR with the phone camera)" autocomplete="off"><button>Open</button><button type="button" class="btn alt" id="scanb">📷</button></form>'; }
+function card(x){ return '<div class="card" data-open="'+(x.tag?esc(x.tag):'#'+x.id)+'"><div class="tg'+(x.tag?'':' none')+'">'+(x.tag?esc(x.tag):'NO TAG')+'</div><div class="bd"><b>'+esc(x.part)+'</b><span>'+esc(x.vehicle||'')+'</span></div><div class="pr">'+money(x.price)+'<small>'+(x.location?'shelf '+esc(x.location):(x.speed==='fast'?'fast seller':''))+'</small></div></div>'; }
+function home(){
+  P=null; nav(); if(location.hash) history.replaceState(null,'',location.pathname);
+  if(tab==='tags') return tagsView();
+  let list=H.parts.filter(inTab[tab]);
+  // fastest sellers first in every queue
+  const sp={fast:0,normal:1,unclear:2}; list.sort((a,b)=>(sp[a.speed]??3)-(sp[b.speed]??3)||(b.price||0)-(a.price||0));
+  let h=findBar();
+  if(tab==='in'){ const runs=(H.runs||[]).filter(r=>r.pulled); if(runs.length) h+='<div class="grp">Runs</div>'+runs.map(r=>'<div class="sec" style="padding:10px 12px"><b>'+esc(r.picker)+'</b> · '+new Date(r.opens).toLocaleDateString([],{weekday:'short',month:'numeric',day:'numeric'})+(r.done?' · finished':' · in the yard now')+'<div class="sub">'+r.pulled+' pulled · '+r.tagged+' tagged · '+r.checked+' checked in</div></div>').join(''); }
+  h+='<div class="grp">'+TABS.find(t=>t[0]===tab)[1]+' · '+list.length+' · fastest sellers first</div>'+(list.length?list.map(card).join(''):'<div class="empty">Nothing here.</div>');
+  $('#mn').innerHTML=h;
+}
+function tagsView(){
+  $('#mn').innerHTML=findBar()+'<div class="sec"><h3>Print new tags</h3><div class="sub" style="margin-bottom:10px">Blank numbered tags. Any tag can go on any part — the picker\'s off-car photo links it. <b>'+H.unused_tags+'</b> printed tags are not on a part yet.</div>'+
+   '<div class="row2"><label class="fld"><span>How many</span><input id="tn" type="number" min="1" max="300" value="30"></label><label class="fld"><span>Label</span><select id="tl"><option value="thermal">Thermal roll 2.25 × 1.25 in</option><option value="sheet">Letter sheet, 30 per page (Avery 5160)</option></select></label></div>'+
+   '<button class="btn gold" id="tp">🏷 Print new tags</button></div>'+
+   '<div class="sec"><h3>Reprint tags</h3><label class="fld"><span>Tag numbers</span><input id="rt" placeholder="IDP-0012, 15, 16"></label><button class="btn alt" id="rp">Reprint</button></div>';
+}
+function qrSVG(text){ const q=qrcode(0,'M'); q.addData(text); q.make(); return q.createSvgTag({cellSize:4,margin:0,scalable:true}); }
+function printTags(tags,mode){
+  if(!window.qrcode){ toast('QR maker still loading — try again'); return; }
+  $('#pagestyle').textContent=mode==='sheet'?'@page{size:letter;margin:.5in .19in}':'@page{size:2.25in 1.25in;margin:0}';
+  $('#print').className=mode==='sheet'?'sheet':'thermal';
+  $('#print').innerHTML=tags.map(t=>'<div class="lab">'+qrSVG(SITE+'#'+t)+'<div class="t"><small>IN DEMAND PARTS</small><b>'+esc(t.replace('IDP-',''))+'</b><i>'+esc(t)+'</i></div></div>').join('');
+  setTimeout(()=>window.print(),200);
+}
+function steps(st){ const i=STEPS.findIndex(s=>s[0]===st); return '<div class="steps">'+STEPS.map((s,j)=>'<span class="'+(j<i?'done':j===i?'cur':'')+'">'+(j<i?'✓ ':'')+s[1]+'</span>').join('')+'</div>'; }
+function partView(){
+  nav(); const p=P, c=p.car||{}, m=p.market||{}, L=p.listing||{}, st=p.status;
+  const car=[c.year,c.make,c.model,c.trim].filter(Boolean).join(' ')||p.vehicle||'';
+  const photos=(p.photos_signed||[]), lab={on:'on car',off:'off car',listing:'listing',intake:'intake'};
+  const sec=(cond,html)=>'<div class="sec'+(cond?' now':'')+'">'+html+'</div>';
+  let h='<button class="back" id="backb">← Back</button>';
+  h+='<div class="sec"><div class="big">'+(p.tag?esc(p.tag):'<span style="color:#c62828">NO TAG</span>')+'</div><div style="font-size:19px;font-weight:800;margin-top:4px">'+esc(p.part)+'</div><div class="sub">'+esc(car)+(c.engine?' · '+esc(c.engine):'')+(c.drive?' · '+esc(c.drive):'')+'</div>'+
+     '<div class="sub">'+(c.color?'Paint '+esc(c.color)+' · ':'')+(c.int_color?'Interior '+esc(c.int_color)+' · ':'')+(c.yard?esc(c.yard)+' row '+esc(c.row||'?'):'')+'</div>'+
+     (c.vin?'<div class="sub">VIN <b>'+esc(c.vin)+'</b> <button class="chip" data-copy="'+esc(c.vin)+'" style="padding:3px 10px;font-size:12px">Copy</button></div>':'')+steps(st)+
+     (p.siblings>1?'<div class="sub">'+p.siblings+' pieces of this part came off this car.</div>':'')+'</div>';
+  h+='<div class="sec"><h3>Money</h3><div class="kv"><div><small>Likely sale</small><b>'+money(m.price||p.est_price)+'</b></div><div><small>Range</small><b>'+money(m.lo)+'–'+money(m.hi)+'</b></div><div><small>Sold 90 days</small><b>'+(m.sold90??'—')+'</b></div><div><small>Profit est.</small><b>'+money(m.profit)+'</b></div><div><small>Yard paid</small><b>'+money(p.yard_paid||m.yard_cost)+'</b></div><div><small>Picker</small><b>'+esc(p.pulled_by||'—')+' '+money(p.picker_fee)+'</b></div><div><small>Picker grade</small><b>'+esc(p.pick_grade||'—')+'</b></div><div><small>Speed</small><b>'+esc(p.speed||'—')+'</b></div></div></div>';
+  h+='<div class="sec"><h3>Photos</h3>'+(photos.length?'<div class="pics">'+photos.map(x=>'<figure><img src="'+esc(x.url)+'" data-big="'+esc(x.url)+'" alt=""><figcaption>'+esc(lab[x.kind]||x.kind)+'</figcaption></figure>').join('')+'</div>':'<div class="sub">No photos yet.</div>')+
+     '<div class="acts"><button class="btn alt" data-shot="listing">📷 Add listing photos</button></div></div>';
+  // 1 CHECK IN
+  h+=sec(st==='to inspect','<h3>1 · Check in</h3>'+(p.tag?'':'<div class="warn">This part has no tag. Stick a blank tag on it and type or scan the number.</div><form class="find" id="marryf"><input id="marryi" placeholder="Tag number" autocomplete="off"><button>Link tag</button><button type="button" class="btn alt" id="marrys">📷</button></form>')+
+     '<div class="fld"><span>Grade</span><div class="chips">'+['A','B','C'].map(g=>'<button class="chip'+(p.intake_grade===g?' on':'')+'" data-grade="'+g+'">'+g+'</button>').join('')+'<button class="chip" data-grade="scrap" style="color:#c62828">Junk — scrap it</button></div></div>'+
+     '<div class="row2"><label class="fld"><span>Shelf</span><input id="f_location" value="'+esc(p.location||'')+'" placeholder="e.g. B3"></label><label class="fld"><span>Part number</span><input id="f_part_number" value="'+esc(p.part_number||'')+'"></label></div>'+
+     '<label class="fld"><span>Condition notes</span><input id="f_condition_note" value="'+esc(p.condition_note||'')+'" placeholder="small scuff on the edge…"></label>'+
+     '<button class="btn" data-save="logged">'+(st==='to inspect'?'Checked in ✓':'Save')+'</button>');
+  // 2 CLEAN + 3 PHOTOS + SIZE
+  h+=sec(['logged','cleaned'].includes(st),'<h3>2 · Clean &amp; photograph</h3><div class="acts">'+(st==='logged'?'<button class="btn" data-save="cleaned">Cleaned ✓</button>':'')+'<button class="btn alt" data-shot="listing">📷 Listing photos</button></div>'+
+     '<div class="row2" style="margin-top:10px"><label class="fld"><span>Weight (lb)</span><input id="f_weight_lb" inputmode="decimal" value="'+esc(p.weight_lb??'')+'"></label><label class="fld"><span>Size L×W×H (in)</span><input id="f_part_dims" value="'+esc(p.part_dims||'')+'" placeholder="14x8x4"></label></div>'+
+     (L.box?'<div class="sub">Suggested box: <b>'+esc(L.box)+'</b>'+(L.box_dims?' ('+esc(L.box_dims)+')':'')+'</div>':'')+
+     '<div class="acts"><button class="btn alt" data-save="">Save size</button>'+(st==='cleaned'||st==='logged'?'<button class="btn" data-save="cataloged">Photos done ✓</button>':'')+'</div>');
+  // 4 LISTING
+  const ttl=L.title||'', desc=L.description||'', pr=p.listed_price||L.price||m.price||'';
+  h+=sec(['cataloged','ready to list'].includes(st),'<h3>3 · List it</h3>'+(Array.isArray(L.needs)&&L.needs.length?'<div class="warn">Still needs: '+esc(L.needs.join(', '))+'</div>':'')+
+     '<div class="copy"><div class="sub">Title</div><pre>'+esc(ttl)+'</pre><button class="chip" data-copy="'+esc(ttl)+'">Copy title</button></div>'+
+     '<div class="copy" style="margin-top:10px"><div class="sub">Description</div><pre>'+esc(desc)+'</pre><button class="chip" data-copy="'+esc(desc)+'">Copy description</button></div>'+
+     (L.add_if_true?'<div class="sub" style="margin-top:8px">Add to the title if true: <b>'+esc(L.add_if_true)+'</b></div>':'')+
+     '<div class="kv" style="margin-top:10px"><div><small>List at</small><b>'+money(L.price)+'</b></div><div><small>Best offer floor</small><b>'+money(L.best_offer_floor)+'</b></div><div><small>Shipping</small><b>'+(L.free_shipping?'Free (most sellers)':'Buyer pays')+'</b></div></div>'+
+     '<label class="fld" style="margin-top:10px"><span>Listed price</span><input id="f_listed_price" inputmode="decimal" value="'+esc(pr)+'"></label>'+
+     '<div class="acts"><a class="btn alt" href="https://www.ebay.com/sl/sell" target="_blank" rel="noopener" style="text-decoration:none">Open eBay ↗</a>'+(st==='cataloged'?'<button class="btn alt" data-save="ready to list">Ready to list</button>':'')+'<button class="btn green" data-save="listed">Listed on eBay ✓</button></div>');
+  // 5 SOLD / SHIP
+  h+=sec(['listed','sold'].includes(st),'<h3>4 · Sold &amp; shipped</h3>'+
+     '<div class="row2"><label class="fld"><span>Sold for</span><input id="f_sold_price" inputmode="decimal" value="'+esc(p.sold_price??'')+'"></label><label class="fld"><span>Shipping paid</span><input id="f_ship_actual" inputmode="decimal" value="'+esc(p.ship_actual??'')+'"></label></div>'+
+     (p.location?'<div class="sub">Pull it from shelf <b>'+esc(p.location)+'</b>.</div>':'')+
+     '<div class="acts">'+(st!=='sold'?'<button class="btn" data-save="sold">Sold ✓</button>':'')+(st==='sold'&&!p.shipped_at?'<button class="btn green" data-ship="1">Shipped ✓</button>':'')+(p.shipped_at?'<span class="pill fast">Shipped '+new Date(p.shipped_at).toLocaleDateString()+'</span>':'')+'</div>');
+  h+='<div class="sec"><h3>Notes</h3><div class="sub" style="white-space:pre-wrap">'+esc(p.notes||'')+'</div><label class="fld" style="margin-top:8px"><span>Add a note</span><input id="f_note"></label><button class="btn alt" data-save="">Save note</button></div>';
+  $('#mn').innerHTML=h; window.scrollTo(0,0);
+}
+async function openPart(tag){ try{ P=await call({get:tag}); if(P.tag) history.replaceState(null,'','#'+P.tag); partView(); }catch(e){ toast(e.message); } }
+async function reload(){ H=await call({}); $('#who').textContent=H.who+' · '+H.parts.filter(x=>x.status==='to inspect').length+' incoming'; }
+function fields(){ const f={}; for(const n of ['location','part_number','condition_note','weight_lb','part_dims','listed_price','sold_price','ship_actual','note']){ const e=document.getElementById('f_'+n); if(e&&e.value!==String(P[n]??'')) f[n]=e.value; } return f; }
+async function save(f,msg){ try{ P=await call({save:P.id,f}); toast(msg||'Saved ✓'); await reload(); partView(); }catch(e){ toast(e.message); } }
+// photos: shrink on the device, then upload
+const cam=document.createElement('input'); cam.type='file'; cam.accept='image/*'; cam.multiple=true; cam.style.display='none'; document.body.appendChild(cam);
+const scanIn=document.createElement('input'); scanIn.type='file'; scanIn.accept='image/*'; scanIn.setAttribute('capture','environment'); scanIn.style.display='none'; document.body.appendChild(scanIn);
+let scanCb=null;
+async function shrink(file,max){ const url=URL.createObjectURL(file); const img=new Image(); await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url;}); const r=Math.min(1,max/Math.max(img.width,img.height)), cv=document.createElement('canvas'); cv.width=Math.round(img.width*r); cv.height=Math.round(img.height*r); cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height); URL.revokeObjectURL(url); return cv; }
+function readQR(cv){ if(!window.jsQR) return null; for(const w of [cv.width,Math.round(cv.width*.6)]){ let c2=cv; if(w!==cv.width){ c2=document.createElement('canvas'); c2.width=w; c2.height=Math.round(cv.height*w/cv.width); c2.getContext('2d').drawImage(cv,0,0,c2.width,c2.height); } const im=c2.getContext('2d').getImageData(0,0,c2.width,c2.height), q=jsQR(im.data,im.width,im.height,{inversionAttempts:'attemptBoth'}); if(q&&/IDP-?\d+/i.test(q.data)) return q.data.match(/IDP-?\d+/i)[0].toUpperCase(); } return null; }
+cam.addEventListener('change',async()=>{ const fs=[...(cam.files||[])]; cam.value=''; if(!fs.length||!P) return; let n=0;
+  for(const f of fs){ toast('Uploading '+(++n)+' of '+fs.length+'…'); try{ const cv=await shrink(f,2000); P=await call({photo:cv.toDataURL('image/jpeg',0.85),id:P.id,kind:'listing'}); }catch(e){ toast(e.message); } }
+  toast('Photos saved ✓'); await reload(); partView(); });
+scanIn.addEventListener('change',async()=>{ const f=scanIn.files&&scanIn.files[0]; scanIn.value=''; if(!f||!scanCb) return; const cv=await shrink(f,1600), t=readQR(cv); if(!t) return toast('Could not read a tag QR — type the number'); scanCb(t); });
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button,a,.card,img[data-big]'); if(!b) return;
+  if(b.dataset.tab){ tab=b.dataset.tab; home(); return; }
+  if(b.dataset.open){ openPart(b.dataset.open); return; }
+  if(b.id==='backb'){ await reload(); home(); return; }
+  if(b.dataset.big){ const d=document.createElement('div'); d.className='bigpic'; d.innerHTML='<img alt="" src="'+esc(b.dataset.big)+'"><span>Tap to close</span>'; d.onclick=()=>d.remove(); document.body.appendChild(d); return; }
+  if(b.dataset.copy!=null){ e.preventDefault(); try{ await navigator.clipboard.writeText(b.dataset.copy); toast('Copied ✓'); }catch(err){ toast('Copy failed — press and hold to copy'); } return; }
+  if(b.dataset.shot){ cam.click(); return; }
+  if(b.id==='scanb'){ e.preventDefault(); scanCb=t=>openPart(t); scanIn.click(); return; }
+  if(b.id==='marrys'){ e.preventDefault(); scanCb=async t=>{ try{ P=await call({marry:P.id,tag:t}); toast(t+' linked ✓'); await reload(); partView(); }catch(err){ toast(err.message); } }; scanIn.click(); return; }
+  if(b.dataset.grade){ const g=b.dataset.grade; if(g==='scrap'){ if(!confirmScrap(b)) return; return save({status:'scrap',note:'scrapped at intake'},'Marked scrap'); } return save({intake_grade:g},'Grade '+g); }
+  if(b.dataset.save!=null){ const f=fields(); if(b.dataset.save) f.status=b.dataset.save; if(b.dataset.save==='logged'&&P.status!=='to inspect') delete f.status;
+    if(f.status==='logged'&&!P.tag) return toast('Put a tag on it first');
+    if(f.status==='listed'&&!(f.listed_price||P.listed_price)) return toast('Enter the listed price');
+    if(f.status==='sold'&&!(f.sold_price||P.sold_price)) return toast('Enter what it sold for');
+    return save(f); }
+  if(b.dataset.ship){ const f=fields(); f.shipped='true'; return save(f,'Shipped ✓'); }
+  if(b.id==='tp'){ const n=Number($('#tn').value)||0, mode=$('#tl').value; if(n<1) return; b.disabled=true; try{ const r=await call({print:n}); printTags(r.tags,mode); await reload(); }catch(err){ toast(err.message); } b.disabled=false; return; }
+  if(b.id==='rp'){ const list=$('#rt').value.split(/[\s,]+/).filter(Boolean); if(!list.length) return; try{ const r=await call({reprint:list}); if(!r.tags.length) return toast('No such tags'); printTags(r.tags,$('#tl').value); }catch(err){ toast(err.message); } return; }
+});
+let scrapArm=0; function confirmScrap(b){ if(scrapArm) return true; scrapArm=1; b.textContent='Tap again to scrap'; setTimeout(()=>{scrapArm=0;},4000); return false; }
+document.addEventListener('submit',async e=>{ e.preventDefault();
+  if(e.target.id==='findf'){ const v=$('#findi').value.trim(); if(v) openPart(v); }
+  if(e.target.id==='marryf'){ const v=$('#marryi').value.trim(); if(!v) return; try{ P=await call({marry:P.id,tag:v}); toast((P.tag||v)+' linked ✓'); await reload(); partView(); }catch(err){ toast(err.message); } }
+});
+window.addEventListener('hashchange',()=>{ const h=decodeURIComponent(location.hash.slice(1)); if(h&&(!P||P.tag!==h)) openPart(h); });
+if(!K){ $('#who').textContent='Office'; $('#mn').innerHTML='<div class="msg"><b>This device is not set up.</b>Open the office link David sent you once on this device. After that, scanning a tag opens the part right here.</div>'; return; }
+reload().then(()=>{ const h=decodeURIComponent(location.hash.slice(1)); if(h) openPart(h); else home(); }).catch(e=>{ $('#who').textContent='Office'; $('#mn').innerHTML='<div class="msg"><b>'+esc(e.message)+'</b></div>'; });
+})();
+</script>
+</body>
+</html>

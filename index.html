@@ -61,7 +61,17 @@ img.zoom{cursor:zoom-in}.bigpic{position:fixed;inset:0;z-index:50;background:rgb
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:20px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%}
 #toast.on{opacity:1}
 button:disabled{opacity:.5}
+.phs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.phs button{flex:1;min-width:120px;padding:10px 8px;border-radius:10px;border:1px dashed #8a8a8a;background:#fff;font-size:14px;font-weight:600}
+.phs button.ok{border-style:solid;border-color:#2e7d32;color:#2e7d32;background:#eef7ee}
+.tagrow{margin-top:8px;padding:8px 10px;border-radius:10px;background:#fff8e1;font-size:14px}
+.tagrow.ok{background:#eef7ee;color:#1b5e20}
+.tagrow .tg{display:inline-block;font-weight:800;letter-spacing:.5px;margin-right:6px}
+.tagrow form{display:flex;gap:6px;margin-top:6px}
+.tagrow input{flex:1;font-size:16px;padding:8px;border:1px solid #bbb;border-radius:8px}
+.tagrow form button{padding:8px 12px;border-radius:8px;border:0;background:#111;color:#fff;font-weight:700}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
 </head>
 <body>
 <header id="hd"><div class="brand">IDP · HOME OF THE JUNK YARD DOGS</div><div class="who">Loading your list…</div></header>
@@ -124,7 +134,19 @@ function partHTML(c,p){
   const chooser=!s&&cr&&openWC[k]?'<div class="wcq">What color is it?<div class="chips">'+COLS.map(([n,e])=>'<button class="chip" data-pc="'+n+'" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'">'+e+' '+n+'</button>').join('')+'</div></div>':'';
   const act=s?'<div class="state '+(wc?'gone':gq?'got':s)+'">'+lab[s]+'<button data-a="undo" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Undo</button></div>'
     :'<div class="btns"><button class="got" '+(multi?'data-q="1"':'data-a="got"')+' data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Got it</button><button class="gone" data-a="gone" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Gone</button><button class="dmg" data-a="damaged" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Damaged</button>'+(cr?'<button class="wc" data-wc="1" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Wrong color</button>':'')+'</div>'+chooser+qch;
-  return '<div class="pt'+(s?' marked':'')+'"><div class="ph">'+ph+'<div><div class="pn">'+esc(p.part)+'</div><div class="pm">~'+Math.round(p.min||0)+' min · you get '+money(p.fee)+'</div></div></div>'+tipHTML(p.tip)+act+'</div>';
+  return '<div class="pt'+(s?' marked':'')+'"><div class="ph">'+ph+'<div><div class="pn">'+esc(p.part)+'</div><div class="pm">~'+Math.round(p.min||0)+' min · you get '+money(p.fee)+'</div></div></div>'+tipHTML(p.tip)+act+snapHTML(c,p,s)+'</div>';
+}
+// PHOTOS + TAGS: on-car photo before pulling; after Got it, stick ANY printed tag on the part and take the off-car photo with the tag in the shot — the page reads the QR and links it
+function snapHTML(c,p,s){
+  const k=key(c.car_id,p.part), ph=(D.photos||{})[k]||{}, gq=s&&String(s).startsWith('got');
+  if(s&&!gq) return '';
+  const on=Number(ph.on||0), off=Number(ph.off||0), b=(kind,label,n)=>'<button data-snap="'+kind+'" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(n?' class="ok"':'')+(busy[k]?' disabled':'')+'>'+(n?'✓ ':'📷 ')+label+(n>1?' ('+n+')':'')+'</button>';
+  if(!gq) return '<div class="phs">'+b('on','On car photo',on)+'</div>';
+  const need=Number(String(s).split(':')[1])||1, tags=((D.tags||{})[k]||[]), left=need-tags.length;
+  const tr='<div class="tagrow'+(left<=0?' ok':'')+'">'+(tags.length?tags.map(x=>'<span class="tg">🏷 '+esc(x)+'</span>').join(''):'')+
+    (left>0?'<div>'+(tags.length?'':'🏷 ')+'Stick a tag on '+(need>1?'each piece ('+left+' to go)':'it')+', then take the off-car photo with the tag showing.</div>'+
+      '<form data-tf="1" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"><input inputmode="numeric" placeholder="or type the tag number" autocomplete="off"><button>Link</button></form>':' linked')+'</div>';
+  return '<div class="phs">'+b('on','On car',on)+b('off','Off car + tag',off)+'</div>'+tr;
 }
 function carHTML(c,open){
   const m=D.marks||{}, n=c.parts.length, d=c.parts.filter(p=>m[key(c.car_id,p.part)]).length, fee=c.parts.reduce((a,p)=>a+(Number(p.fee)||0),0), min=c.parts.reduce((a,p)=>a+(Number(p.min)||0),0);
@@ -174,12 +196,37 @@ document.addEventListener('click',async e=>{
   const a=b.dataset.a, cid=b.dataset.c, part=b.dataset.p, k=key(cid,part); if(busy[k]) return;
   busy[k]=1; rerenderCar(cid);
   if(a.startsWith('got:')) delete openQ[k];
-  try{ const r=await call({act:a,car_id:Number(cid),part}); D.marks=r.marks||D.marks; if(a.startsWith('got')&&navigator.vibrate) navigator.vibrate(30); }
+  try{ const r=await call({act:a,car_id:Number(cid),part}); D.marks=r.marks||D.marks; if(r.tags) D.tags=r.tags; if(a.startsWith('got')&&navigator.vibrate) navigator.vibrate(30); }
   catch(err){ toast(err.message); }
   delete busy[k]; rerenderCar(cid);
 });
+const cam=document.createElement('input'); cam.type='file'; cam.accept='image/*'; cam.setAttribute('capture','environment'); cam.style.display='none'; document.body.appendChild(cam);
+let snapFor=null;
+function readQR(cv){ if(!window.jsQR) return null; const ctx=cv.getContext('2d');
+  for(const w of [cv.width, Math.round(cv.width*0.6)]){ let c2=cv; if(w!==cv.width){ c2=document.createElement('canvas'); c2.width=w; c2.height=Math.round(cv.height*w/cv.width); c2.getContext('2d').drawImage(cv,0,0,c2.width,c2.height); }
+    const im=c2.getContext('2d').getImageData(0,0,c2.width,c2.height), q=jsQR(im.data,im.width,im.height,{inversionAttempts:'attemptBoth'});
+    if(q&&/IDP-?\d+/i.test(q.data)) return q.data.match(/IDP-?\d+/i)[0].toUpperCase(); }
+  return null; }
+async function shrink(file){ const url=URL.createObjectURL(file); const img=new Image(); await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url;});
+  const m=1600, r=Math.min(1,m/Math.max(img.width,img.height)), cv=document.createElement('canvas'); cv.width=Math.round(img.width*r); cv.height=Math.round(img.height*r);
+  cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height); URL.revokeObjectURL(url); return cv; }
+async function linkTag(cid,part,tag){ const r=await call({tag,car_id:Number(cid),part}); if(r.tags) D.tags=r.tags; return r; }
+cam.addEventListener('change',async()=>{ const f=cam.files&&cam.files[0], sf=snapFor; cam.value=''; if(!f||!sf) return;
+  const k=key(sf.c,sf.p); busy[k]=1; rerenderCar(sf.c); toast('Saving photo…');
+  try{ const cv=await shrink(f); const tag=sf.kind==='off'?readQR(cv):null;
+    const r=await call({photo:cv.toDataURL('image/jpeg',0.8),kind:sf.kind,car_id:Number(sf.c),part:sf.p}); if(r.photos) D.photos=r.photos;
+    if(sf.kind==='off'){ if(tag){ try{ await linkTag(sf.c,sf.p,tag); toast('Photo saved · '+tag+' linked ✓'); if(navigator.vibrate) navigator.vibrate([30,60,30]); }catch(err){ toast(err.message); } }
+      else toast('Photo saved — could not read the tag. Type the number below.'); }
+    else toast('Photo saved ✓');
+  }catch(err){ toast(err.message||'Photo not saved'); }
+  delete busy[k]; rerenderCar(sf.c); });
+document.addEventListener('click',e=>{ const b=e.target.closest('button[data-snap]'); if(!b) return; e.preventDefault(); snapFor={kind:b.dataset.snap,c:b.dataset.c,p:b.dataset.p}; cam.click(); });
+document.addEventListener('submit',async e=>{ const f=e.target.closest('form[data-tf]'); if(!f) return; e.preventDefault(); const v=f.querySelector('input').value.trim(); if(!v) return;
+  const k=key(f.dataset.c,f.dataset.p); busy[k]=1;
+  try{ const r=await linkTag(f.dataset.c,f.dataset.p,v); toast((r.tag||v)+' linked ✓'); }catch(err){ toast(err.message); }
+  delete busy[k]; rerenderCar(f.dataset.c); });
 if(!/^[0-9a-f]{36}$/.test(t)) return fail('This link is not valid.');
-call({}).then(j=>{ if(j.done) return showSummary(j); D=j; D.cars=D.cars||[]; D.marks=D.marks||{}; watermark(j.wm); render(); }).catch(e=>fail(e.message));
+call({}).then(j=>{ if(j.done) return showSummary(j); D=j; D.cars=D.cars||[]; D.marks=D.marks||{}; D.tags=D.tags||{}; D.photos=D.photos||{}; watermark(j.wm); render(); }).catch(e=>fail(e.message));
 })();
 </script>
 </body>
