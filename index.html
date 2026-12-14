@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#111111">
+<title>IDP · Pull list</title>
+<style>
+:root{--ink:#111;--mut:#666;--line:#ddd;--bg:#f4f2ee;--card:#fff;--acc:#e8590c;--ok:#2b8a3e;--bad:#c92a2a;--warn:#e67700}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.35 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:#111;color:#fff;padding:12px 14px calc(10px);padding-top:max(12px,env(safe-area-inset-top))}
+.brand{font-weight:800;letter-spacing:.5px;font-size:15px;color:#ffb27a}
+.who{font-size:20px;font-weight:700;margin-top:2px}
+.sub{font-size:14px;color:#bbb}
+.bar{height:8px;background:#333;border-radius:4px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.stats{display:flex;gap:14px;font-size:14px;margin-top:6px;color:#ddd}
+.stats b{color:#fff}
+main{padding:10px 10px 80px}
+.car{background:var(--card);border-radius:12px;margin:0 0 10px;box-shadow:0 1px 2px rgba(0,0,0,.08);overflow:hidden}
+.car>summary{list-style:none;padding:14px;display:flex;gap:10px;align-items:center;cursor:pointer}
+.car>summary::-webkit-details-marker{display:none}
+.row{min-width:54px;text-align:center;background:#111;color:#fff;border-radius:8px;padding:6px 4px;font-weight:800;font-size:15px;line-height:1.1}
+.row small{display:block;font-size:10px;font-weight:600;color:#aaa}
+.cn{flex:1;min-width:0}
+.cn b{display:block;font-size:17px}
+.cn span{font-size:14px;color:var(--mut)}
+.car.done .row{background:var(--ok)}
+.pt{border-top:1px solid var(--line);padding:12px 14px}
+.ph{display:flex;gap:12px;align-items:flex-start}
+.ph img{width:84px;height:84px;object-fit:cover;border-radius:8px;background:#eee;flex:none}
+.ph .noimg{width:84px;height:84px;border-radius:8px;background:#eee;flex:none;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:12px}
+.pn{font-weight:700;font-size:17px}
+.pm{font-size:14px;color:var(--mut);margin-top:2px}
+.tip{font-size:14px;background:#fff8e6;border-left:3px solid var(--warn);padding:6px 8px;margin-top:8px;border-radius:4px}
+.btns{display:flex;gap:8px;margin-top:10px}
+.btns button{flex:1;font:inherit;font-weight:700;font-size:16px;padding:14px 6px;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+.btns .got{border-color:var(--ok);color:var(--ok)}
+.btns .gone{border-color:#999;color:#555}
+.btns .dmg{border-color:var(--bad);color:var(--bad)}
+.state{margin-top:10px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+.state.got{color:var(--ok)}.state.gone{color:#555}.state.damaged{color:var(--bad)}
+.state button{font:inherit;font-size:14px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;margin-left:auto}
+.pt.marked{background:#fafaf7}
+.msg{margin:40px 16px;text-align:center;font-size:18px}
+.msg b{display:block;font-size:22px;margin-bottom:6px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:20px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%}
+#toast.on{opacity:1}
+button:disabled{opacity:.5}
+</style>
+</head>
+<body>
+<header id="hd"><div class="brand">IDP · HOME OF THE JUNK YARD DOGS</div><div class="who">Loading your list…</div></header>
+<main id="mn"></main>
+<div id="toast"></div>
+<script>
+(()=>{
+const API='https://wppatpbuwdvnpflthluu.supabase.co/functions/v1/picker';
+const t=new URLSearchParams(location.search).get('t')||'';
+let D=null, busy={}, pics={};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+(Math.round((Number(n)||0)*100)/100).toFixed(2).replace(/\.00$/,'');
+const key=(c,p)=>c+'|'+p;
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200);}
+async function call(body){
+  const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({t},body))});
+  let j={};try{j=await r.json();}catch(e){}
+  if(!r.ok||j.error) throw new Error(j.error||'Network problem — try again');
+  return j;
+}
+function fail(m){ $('#hd').innerHTML='<div class="brand">IDP · HOME OF THE JUNK YARD DOGS</div><div class="who">Pull list</div>'; $('#mn').innerHTML='<div class="msg"><b>'+esc(m)+'</b>Ask for today\'s link.</div>'; }
+function head(){
+  const all=[],m=D.marks||{}; for(const c of D.cars) for(const p of c.parts) all.push({c,p,s:m[key(c.car_id,p.part)]});
+  const done=all.filter(x=>x.s).length, got=all.filter(x=>x.s==='got'), pay=got.reduce((a,x)=>a+(Number(x.p.fee)||0),0);
+  const left=all.filter(x=>!x.s).reduce((a,x)=>a+(Number(x.p.min)||0),0);
+  const ex=new Date(D.expires);
+  $('#hd').innerHTML='<div class="brand">IDP · HOME OF THE JUNK YARD DOGS</div>'+
+   '<div class="who">'+esc(D.picker)+' · '+esc(D.yard||'')+'</div>'+
+   '<div class="sub">'+D.cars.length+' cars · '+all.length+' parts · link works until '+esc(ex.toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'}))+'</div>'+
+   '<div class="bar"><i style="width:'+(all.length?Math.round(done/all.length*100):0)+'%"></i></div>'+
+   '<div class="stats"><span>Done <b>'+done+'/'+all.length+'</b></span><span>Pulled <b>'+got.length+'</b></span><span>Your pay <b>'+money(pay)+'</b></span><span>Left ~<b>'+Math.round(left)+' min</b></span></div>';
+}
+function partHTML(c,p){
+  const k=key(c.car_id,p.part), s=(D.marks||{})[k], img=pics[c.car_id]&&pics[c.car_id][p.part];
+  const ph=img?'<img alt="" loading="lazy" src="'+(String(img).startsWith('data:')?'':'data:image/jpeg;base64,')+esc(img)+'">':'<div class="noimg">'+(pics[c.car_id]?'no photo':'…')+'</div>';
+  const lab={got:'✓ Pulled',gone:'Gone — not on car',damaged:'Damaged — left it'};
+  const act=s?'<div class="state '+s+'">'+lab[s]+'<button data-a="undo" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Undo</button></div>'
+    :'<div class="btns"><button class="got" data-a="got" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Got it</button><button class="gone" data-a="gone" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Gone</button><button class="dmg" data-a="damaged" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Damaged</button></div>';
+  return '<div class="pt'+(s?' marked':'')+'"><div class="ph">'+ph+'<div><div class="pn">'+esc(p.part)+'</div><div class="pm">~'+Math.round(p.min||0)+' min · you get '+money(p.fee)+'</div></div></div>'+(p.tip?'<div class="tip">💡 '+esc(p.tip)+'</div>':'')+act+'</div>';
+}
+function carHTML(c,open){
+  const m=D.marks||{}, n=c.parts.length, d=c.parts.filter(p=>m[key(c.car_id,p.part)]).length, fee=c.parts.reduce((a,p)=>a+(Number(p.fee)||0),0), min=c.parts.reduce((a,p)=>a+(Number(p.min)||0),0);
+  return '<details class="car'+(d===n?' done':'')+'" data-car="'+c.car_id+'"'+(open?' open':'')+'><summary><div class="row"><small>ROW</small>'+esc(c.row||'?')+'</div><div class="cn"><b>'+esc(c.car)+'</b><span>'+d+'/'+n+' done · '+n+' part'+(n>1?'s':'')+' · ~'+Math.round(min)+' min · '+money(fee)+'</span></div></summary>'+
+    c.parts.map(p=>partHTML(c,p)).join('')+'</details>';
+}
+function render(){
+  head();
+  const open=new Set([...document.querySelectorAll('details.car[open]')].map(e=>e.dataset.car));
+  $('#mn').innerHTML=D.cars.length?D.cars.map(c=>carHTML(c,open.has(String(c.car_id)))).join(''):'<div class="msg"><b>Nothing on this list.</b></div>';
+}
+function rerenderCar(cid){
+  const el=document.querySelector('details.car[data-car="'+cid+'"]'), c=D.cars.find(x=>String(x.car_id)===String(cid));
+  if(!el||!c) return render();
+  const w=document.createElement('div'); w.innerHTML=carHTML(c,el.open); el.replaceWith(w.firstChild); head();
+}
+async function loadPics(cid){
+  if(pics[cid]) return; pics[cid]={};
+  try{ pics[cid]=await call({pics:Number(cid)})||{}; }catch(e){}
+  rerenderCar(cid);
+}
+document.addEventListener('toggle',e=>{const d=e.target; if(d.classList&&d.classList.contains('car')&&d.open) loadPics(d.dataset.car);},true);
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-a]'); if(!b) return; e.preventDefault();
+  const a=b.dataset.a, cid=b.dataset.c, part=b.dataset.p, k=key(cid,part); if(busy[k]) return;
+  busy[k]=1; rerenderCar(cid);
+  try{ const r=await call({act:a,car_id:Number(cid),part}); D.marks=r.marks||D.marks; if(a==='got'&&navigator.vibrate) navigator.vibrate(30); }
+  catch(err){ toast(err.message); }
+  delete busy[k]; rerenderCar(cid);
+});
+if(!/^[0-9a-f]{36}$/.test(t)) return fail('This link is not valid.');
+call({}).then(j=>{ D=j; D.cars=D.cars||[]; D.marks=D.marks||{}; render(); }).catch(e=>fail(e.message));
+})();
+</script>
+</body>
+</html>
