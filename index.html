@@ -36,6 +36,9 @@ main{padding:10px 10px 80px}
 .pn{font-weight:700;font-size:17px}
 .pm{font-size:14px;color:var(--mut);margin-top:2px}
 .loc{font-size:15px;font-weight:600;background:#eef6ff;border-left:3px solid #1c7ed6;padding:6px 8px;margin-top:8px;border-radius:4px}
+.col{font-size:15px;font-weight:600;background:#f3f0ff;border-left:3px solid #7048e8;padding:6px 8px;margin-top:8px;border-radius:4px}
+img.zoom{cursor:zoom-in}.bigpic{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.bigpic img{max-width:96vw;max-height:84vh;width:auto;height:auto;object-fit:contain;border-radius:8px;background:#222}.bigpic span{color:#ccc;font-size:14px}
 .tip{font-size:14px;background:#fff8e6;border-left:3px solid var(--warn);padding:6px 8px;margin-top:8px;border-radius:4px}
 .btns{display:flex;gap:8px;margin-top:10px}
 .btns button{flex:1;font:inherit;font-weight:700;font-size:16px;padding:14px 6px;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--ink)}
@@ -85,11 +88,13 @@ function head(){
    '<div class="bar"><i style="width:'+(all.length?Math.round(done/all.length*100):0)+'%"></i></div>'+
    '<div class="stats"><span>Done <b>'+done+'/'+all.length+'</b></span><span>Pulled <b>'+got.length+'</b></span><span>Your pay <b>'+money(pay)+'</b></span><span>Left ~<b>'+Math.round(left)+' min</b></span></div>';
 }
-function tipHTML(t){ t=String(t||''); if(!t) return ''; const seg=t.split(' · '); let loc=''; if(seg[0].startsWith('📍')){ loc=seg.shift().replace(/^📍\s*/,''); }
-  return (loc?'<div class="loc">📍 '+esc(loc)+'</div>':'')+(seg.length&&seg.join('').trim()?'<div class="tip">💡 '+esc(seg.join(' · '))+'</div>':''); }
+function tipHTML(t){ t=String(t||''); if(!t) return ''; const seg=t.split(' · '); let loc='', col='';
+  if(seg[0]&&seg[0].startsWith('📍')) loc=seg.shift().replace(/^📍\s*/,'');
+  while(seg[0]&&(seg[0].startsWith('🎨')||(col&&/^skip if/i.test(seg[0])))) col+=(col?' · ':'')+seg.shift().replace(/^🎨\s*/,'');
+  return (loc?'<div class="loc">📍 '+esc(loc)+'</div>':'')+(col?'<div class="col">🎨 '+esc(col)+'</div>':'')+(seg.length&&seg.join('').trim()?'<div class="tip">💡 '+esc(seg.join(' · '))+'</div>':''); }
 function partHTML(c,p){
   const k=key(c.car_id,p.part), s=(D.marks||{})[k], img=pics[c.car_id]&&pics[c.car_id][p.part];
-  const ph=img?'<img alt="" loading="lazy" src="'+(String(img).startsWith('data:')?'':'data:image/jpeg;base64,')+esc(img)+'">':'<div class="noimg">'+(pics[c.car_id]?'no photo':'…')+'</div>';
+  const big=pics[c.car_id]&&pics[c.car_id].__u&&pics[c.car_id].__u[p.part]; const ph=img?'<img class="zoom" alt="" loading="lazy" data-big="'+esc(big?String(big).replace(/s-l\d+\./,'s-l500.'):'')+'" src="'+(String(img).startsWith('data:')?'':'data:image/jpeg;base64,')+esc(img)+'">':'<div class="noimg">'+(pics[c.car_id]?'no photo':'…')+'</div>';
   const lab={got:'✓ Pulled',gone:'Gone — not on car',damaged:'Damaged — left it'};
   const act=s?'<div class="state '+s+'">'+lab[s]+'<button data-a="undo" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Undo</button></div>'
     :'<div class="btns"><button class="got" data-a="got" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Got it</button><button class="gone" data-a="gone" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Gone</button><button class="dmg" data-a="damaged" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Damaged</button></div>';
@@ -116,6 +121,7 @@ async function loadPics(cid){
   rerenderCar(cid);
 }
 document.addEventListener('toggle',e=>{const d=e.target; if(d.classList&&d.classList.contains('car')&&d.open) loadPics(d.dataset.car);},true);
+document.addEventListener('click',e=>{ const im=e.target.closest('img.zoom'); if(!im) return; const d=document.createElement('div'); d.className='bigpic'; d.innerHTML='<img alt="" src="'+esc(im.dataset.big||im.src)+'"><span>Tap to close</span>'; d.onclick=()=>d.remove(); document.body.appendChild(d); });
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button[data-a]'); if(!b) return; e.preventDefault();
   const a=b.dataset.a, cid=b.dataset.c, part=b.dataset.p, k=key(cid,part); if(busy[k]) return;
