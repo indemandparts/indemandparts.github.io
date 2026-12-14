@@ -52,6 +52,9 @@ img.zoom{cursor:zoom-in}.bigpic{position:fixed;inset:0;z-index:50;background:rgb
 .btns .got{border-color:var(--ok);color:var(--ok)}
 .btns .gone{border-color:#999;color:#555}
 .btns .dmg{border-color:var(--bad);color:var(--bad)}
+.btns .seen{border-style:dashed;color:#555}
+.btns{flex-wrap:wrap}
+.btns button{min-width:30%}
 .state{margin-top:10px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
 .state.got{color:var(--ok)}.state.gone{color:#555}.state.damaged{color:var(--bad)}
 .state button{font:inherit;font-size:14px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;margin-left:auto}
@@ -99,7 +102,7 @@ function fail(m){ $('#hd').innerHTML='<div class="brand">IDP · HOME OF THE JUNK
 // END OF DAY: a summary, and the link locks for good
 function showSummary(x){ D=null; const wm=document.getElementById('wm'); if(wm) wm.remove();
   $('#hd').innerHTML='<div class="brand">IDP · HOME OF THE JUNK YARD DOGS</div><div class="who">'+esc(x.picker||'')+' — day finished</div>';
-  $('#mn').innerHTML='<div class="sum"><b>Nice work. This list is closed.</b><div class="sg"><div><i>'+Number(x.pulled||0)+'</i>pulled</div><div><i>'+Number(x.gone||0)+'</i>gone</div><div><i>'+Number(x.damaged||0)+'</i>damaged</div><div><i>'+Number(x.wrong_color||0)+'</i>wrong color</div></div><div class="sp">'+(Number(x.pulled||0)+Number(x.gone||0)+Number(x.damaged||0)+Number(x.wrong_color||0))+' of '+Number(x.total||0)+' parts checked · your pay '+money(x.pay)+'</div></div>'; }
+  $('#mn').innerHTML='<div class="sum"><b>Nice work. This list is closed.</b><div class="sg"><div><i>'+Number(x.pulled||0)+'</i>pulled</div><div><i>'+Number(x.gone||0)+'</i>gone</div><div><i>'+Number(x.damaged||0)+'</i>damaged</div><div><i>'+Number(x.wrong_color||0)+'</i>wrong color</div><div><i>'+Number(x.seen||0)+'</i>seen</div></div><div class="sp">'+(Number(x.pulled||0)+Number(x.gone||0)+Number(x.damaged||0)+Number(x.wrong_color||0)+Number(x.seen||0))+' of '+Number(x.total||0)+' parts checked · your pay '+money(x.pay)+'</div></div>'; }
 // WATERMARK: name · date · link id across the screen (a screenshot shows whose list it was)
 function watermark(txt){ if(!txt||document.getElementById('wm')) return; const w=document.createElement('div'); w.id='wm'; w.setAttribute('aria-hidden','true');
   w.innerHTML=Array.from({length:40},()=>'<span>'+esc(txt)+'</span>').join(''); document.body.appendChild(w); }
@@ -127,13 +130,13 @@ const icolOf=cid=>(D.marks||{})[cid+'|__int']||null;
 function partHTML(c,p){
   const k=key(c.car_id,p.part), s=(D.marks||{})[k], img=pics[c.car_id]&&pics[c.car_id][p.part];
   const big=pics[c.car_id]&&pics[c.car_id].__u&&pics[c.car_id].__u[p.part]; const ph=img?'<img class="zoom" alt="" loading="lazy" data-big="'+esc(big?String(big).replace(/s-l\d+\./,'s-l500.'):'')+'" src="'+(String(img).startsWith('data:')?'':'data:image/jpeg;base64,')+esc(img)+'">':'<div class="noimg">'+(pics[c.car_id]?'no photo':'…')+'</div>';
-  const lab={got:'✓ Pulled',gone:'Gone — not on car',damaged:'Damaged — left it'}, cr=colRule(p), wc=s&&String(s).startsWith('color:');
+  const lab={got:'✓ Pulled',gone:'Gone — not on car',damaged:'Damaged — left it',seen:'👀 Seen — there, not pulled'}, cr=colRule(p), wc=s&&String(s).startsWith('color:');
   if(wc) lab[s]='🎨 Wrong color ('+(String(s).slice(6)||'?')+') — leave it';
   const gq=s&&String(s).startsWith('got'); if(gq){ const nq=Number(String(s).split(':')[1])||1; lab[s]='✓ Pulled'+(nq>1?' ×'+nq:''); }
   const multi=MULTI.test(p.part), qch=!s&&multi&&openQ[k]?'<div class="wcq">How many did you pull?<div class="chips">'+[1,2,3,4].map(n=>'<button class="chip" data-a="got:'+n+'" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'">'+n+'</button>').join('')+'</div></div>':'';
   const chooser=!s&&cr&&openWC[k]?'<div class="wcq">What color is it?<div class="chips">'+COLS.map(([n,e])=>'<button class="chip" data-pc="'+n+'" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'">'+e+' '+n+'</button>').join('')+'</div></div>':'';
-  const act=s?'<div class="state '+(wc?'gone':gq?'got':s)+'">'+lab[s]+'<button data-a="undo" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Undo</button></div>'
-    :'<div class="btns"><button class="got" '+(multi?'data-q="1"':'data-a="got"')+' data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Got it</button><button class="gone" data-a="gone" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Gone</button><button class="dmg" data-a="damaged" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Damaged</button>'+(cr?'<button class="wc" data-wc="1" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Wrong color</button>':'')+'</div>'+chooser+qch;
+  const act=s?'<div class="state '+(wc?'gone':gq?'got':s==='seen'?'got':s)+'">'+lab[s]+'<button data-a="undo" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Undo</button></div>'
+    :'<div class="btns"><button class="got" '+(multi?'data-q="1"':'data-a="got"')+' data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Got it</button><button class="gone" data-a="gone" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Gone</button><button class="dmg" data-a="damaged" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Damaged</button><button class="seen" data-a="seen" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Seen — no time</button>'+(cr?'<button class="wc" data-wc="1" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Wrong color</button>':'')+'</div>'+chooser+qch;
   return '<div class="pt'+(s?' marked':'')+'"><div class="ph">'+ph+'<div><div class="pn">'+esc(p.part)+'</div><div class="pm">~'+Math.round(p.min||0)+' min · you get '+money(p.fee)+'</div></div></div>'+tipHTML(p.tip)+act+snapHTML(c,p,s)+'</div>';
 }
 // PHOTOS + TAGS: on-car photo before pulling; after Got it, stick ANY printed tag on the part and take the off-car photo with the tag in the shot — the page reads the QR and links it
@@ -151,7 +154,7 @@ function snapHTML(c,p,s){
 function carHTML(c,open){
   const m=D.marks||{}, n=c.parts.length, d=c.parts.filter(p=>m[key(c.car_id,p.part)]).length, fee=c.parts.reduce((a,p)=>a+(Number(p.fee)||0),0), min=c.parts.reduce((a,p)=>a+(Number(p.min)||0),0);
   const ic=icolOf(c.car_id), hasCol=c.parts.some(p=>colRule(p));
-  const irow=hasCol?'<div class="irow"><span>Interior color:</span>'+COLS.map(([nm,e])=>'<button class="chip'+(ic===nm?' on':'')+'" data-ic="'+nm+'" data-c="'+c.car_id+'">'+e+' '+nm+'</button>').join('')+'</div>':'';
+  const irow=true?'<div class="irow"><span>Interior color:</span>'+COLS.map(([nm,e])=>'<button class="chip'+(ic===nm?' on':'')+'" data-ic="'+nm+'" data-c="'+c.car_id+'">'+e+' '+nm+'</button>').join('')+'</div>':'';
   return '<details class="car'+(d===n?' done':'')+'" data-car="'+c.car_id+'"'+(open?' open':'')+'><summary><div class="row"><small>ROW</small>'+esc(c.row||'?')+'</div><div class="cn"><b>'+esc(c.car)+'</b><span>'+d+'/'+n+' done · '+n+' part'+(n>1?'s':'')+' · ~'+Math.round(min)+' min · '+money(fee)+'</span></div></summary>'+irow+
     c.parts.map(p=>partHTML(c,p)).join('')+'</details>';
 }
