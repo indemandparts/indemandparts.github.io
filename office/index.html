@@ -192,7 +192,7 @@ function partView(){
   $('#mn').innerHTML=h; window.scrollTo(0,0);
 }
 async function openPart(tag){ try{ P=await call({get:tag}); if(P.tag) history.replaceState(null,'','#'+P.tag); partView(); }catch(e){ toast(e.message); } }
-async function reload(){ H=await call({}); $('#who').textContent=H.who+' · '+H.parts.filter(x=>x.status==='to inspect').length+' incoming'; }
+async function reload(){ H=await call({}); $('#who').textContent=H.who+' · '+H.parts.filter(x=>x.status==='to inspect').length+' incoming'; if(!P) nav(); if(tab==='tags'&&!P&&document.getElementById('tp')){ const u=document.querySelector('.sec .sub b'); if(u) u.textContent=H.unused_tags; } }
 function fields(){ const f={}; for(const n of ['location','part_number','condition_note','weight_lb','part_dims','listed_price','sold_price','ship_actual','note']){ const e=document.getElementById('f_'+n); if(e&&e.value!==String(P[n]??'')) f[n]=e.value; } return f; }
 async function save(f,msg){ try{ P=await call({save:P.id,f}); toast(msg||'Saved ✓'); await reload(); partView(); }catch(e){ toast(e.message); } }
 // photos: shrink on the device, then upload
