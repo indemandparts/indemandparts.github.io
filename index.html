@@ -39,6 +39,9 @@ main{padding:10px 10px 80px}
 .col{font-size:15px;font-weight:600;background:#f3f0ff;border-left:3px solid #7048e8;padding:6px 8px;margin-top:8px;border-radius:4px}
 img.zoom{cursor:zoom-in}.bigpic{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
 .bigpic img{max-width:96vw;max-height:84vh;width:auto;height:auto;object-fit:contain;border-radius:8px;background:#222}.bigpic span{color:#ccc;font-size:14px}
+.irow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);font-size:14px;font-weight:600}
+.chip{font:inherit;font-size:14px;padding:8px 10px;border-radius:18px;border:1px solid #bbb;background:#fff}.chip.on{background:#111;color:#fff;border-color:#111}
+.btns .wc{border-color:#7048e8;color:#7048e8}.wcq{margin-top:8px;font-size:14px;font-weight:600}.wcq .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .tip{font-size:14px;background:#fff8e6;border-left:3px solid var(--warn);padding:6px 8px;margin-top:8px;border-radius:4px}
 .btns{display:flex;gap:8px;margin-top:10px}
 .btns button{flex:1;font:inherit;font-weight:700;font-size:16px;padding:14px 6px;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--ink)}
@@ -92,17 +95,27 @@ function tipHTML(t){ t=String(t||''); if(!t) return ''; const seg=t.split(' · '
   if(seg[0]&&seg[0].startsWith('📍')) loc=seg.shift().replace(/^📍\s*/,'');
   while(seg[0]&&(seg[0].startsWith('🎨')||(col&&/^skip if/i.test(seg[0])))) col+=(col?' · ':'')+seg.shift().replace(/^🎨\s*/,'');
   return (loc?'<div class="loc">📍 '+esc(loc)+'</div>':'')+(col?'<div class="col">🎨 '+esc(col)+'</div>':'')+(seg.length&&seg.join('').trim()?'<div class="tip">💡 '+esc(seg.join(' · '))+'</div>':''); }
+// COLOR: the 🎨 line in the tip says which interior colors sell for this part ("Pull if Gray or Tan · skip if Brown or Black")
+const COLS=[['Black','⚫'],['Gray','🩶'],['Tan','🟫'],['Brown','🟤'],['Other','🎨']]; const openWC={};
+function colRule(p){ const seg=String(p.tip||'').split(' · '); const i=seg.findIndex(x=>x.startsWith('🎨')); if(i<0) return null;
+  const pull=(seg[i].match(/Pull if (.+)$/i)||[])[1], skip=seg[i+1]&&/^skip if /i.test(seg[i+1])?seg[i+1].replace(/^skip if /i,''):'';
+  const sp=x=>String(x||'').split(/\s+or\s+/i).map(z=>z.trim()).filter(Boolean); return {pull:sp(pull),skip:sp(skip)}; }
+const icolOf=cid=>(D.marks||{})[cid+'|__int']||null;
 function partHTML(c,p){
   const k=key(c.car_id,p.part), s=(D.marks||{})[k], img=pics[c.car_id]&&pics[c.car_id][p.part];
   const big=pics[c.car_id]&&pics[c.car_id].__u&&pics[c.car_id].__u[p.part]; const ph=img?'<img class="zoom" alt="" loading="lazy" data-big="'+esc(big?String(big).replace(/s-l\d+\./,'s-l500.'):'')+'" src="'+(String(img).startsWith('data:')?'':'data:image/jpeg;base64,')+esc(img)+'">':'<div class="noimg">'+(pics[c.car_id]?'no photo':'…')+'</div>';
-  const lab={got:'✓ Pulled',gone:'Gone — not on car',damaged:'Damaged — left it'};
-  const act=s?'<div class="state '+s+'">'+lab[s]+'<button data-a="undo" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Undo</button></div>'
-    :'<div class="btns"><button class="got" data-a="got" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Got it</button><button class="gone" data-a="gone" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Gone</button><button class="dmg" data-a="damaged" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Damaged</button></div>';
+  const lab={got:'✓ Pulled',gone:'Gone — not on car',damaged:'Damaged — left it'}, cr=colRule(p), wc=s&&String(s).startsWith('color:');
+  if(wc) lab[s]='🎨 Wrong color ('+(String(s).slice(6)||'?')+') — leave it';
+  const chooser=!s&&cr&&openWC[k]?'<div class="wcq">What color is it?<div class="chips">'+COLS.map(([n,e])=>'<button class="chip" data-pc="'+n+'" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'">'+e+' '+n+'</button>').join('')+'</div></div>':'';
+  const act=s?'<div class="state '+(wc?'gone':s)+'">'+lab[s]+'<button data-a="undo" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Undo</button></div>'
+    :'<div class="btns"><button class="got" data-a="got" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Got it</button><button class="gone" data-a="gone" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Gone</button><button class="dmg" data-a="damaged" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Damaged</button>'+(cr?'<button class="wc" data-wc="1" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Wrong color</button>':'')+'</div>'+chooser;
   return '<div class="pt'+(s?' marked':'')+'"><div class="ph">'+ph+'<div><div class="pn">'+esc(p.part)+'</div><div class="pm">~'+Math.round(p.min||0)+' min · you get '+money(p.fee)+'</div></div></div>'+tipHTML(p.tip)+act+'</div>';
 }
 function carHTML(c,open){
   const m=D.marks||{}, n=c.parts.length, d=c.parts.filter(p=>m[key(c.car_id,p.part)]).length, fee=c.parts.reduce((a,p)=>a+(Number(p.fee)||0),0), min=c.parts.reduce((a,p)=>a+(Number(p.min)||0),0);
-  return '<details class="car'+(d===n?' done':'')+'" data-car="'+c.car_id+'"'+(open?' open':'')+'><summary><div class="row"><small>ROW</small>'+esc(c.row||'?')+'</div><div class="cn"><b>'+esc(c.car)+'</b><span>'+d+'/'+n+' done · '+n+' part'+(n>1?'s':'')+' · ~'+Math.round(min)+' min · '+money(fee)+'</span></div></summary>'+
+  const ic=icolOf(c.car_id), hasCol=c.parts.some(p=>colRule(p));
+  const irow=hasCol?'<div class="irow"><span>Interior color:</span>'+COLS.map(([nm,e])=>'<button class="chip'+(ic===nm?' on':'')+'" data-ic="'+nm+'" data-c="'+c.car_id+'">'+e+' '+nm+'</button>').join('')+'</div>':'';
+  return '<details class="car'+(d===n?' done':'')+'" data-car="'+c.car_id+'"'+(open?' open':'')+'><summary><div class="row"><small>ROW</small>'+esc(c.row||'?')+'</div><div class="cn"><b>'+esc(c.car)+'</b><span>'+d+'/'+n+' done · '+n+' part'+(n>1?'s':'')+' · ~'+Math.round(min)+' min · '+money(fee)+'</span></div></summary>'+irow+
     c.parts.map(p=>partHTML(c,p)).join('')+'</details>';
 }
 function render(){
@@ -122,6 +135,19 @@ async function loadPics(cid){
 }
 document.addEventListener('toggle',e=>{const d=e.target; if(d.classList&&d.classList.contains('car')&&d.open) loadPics(d.dataset.car);},true);
 document.addEventListener('click',e=>{ const im=e.target.closest('img.zoom'); if(!im) return; const d=document.createElement('div'); d.className='bigpic'; d.innerHTML='<img alt="" src="'+esc(im.dataset.big||im.src)+'"><span>Tap to close</span>'; d.onclick=()=>d.remove(); document.body.appendChild(d); });
+// one interior-color tap per car: saves the color and marks every part that color doesn't sell for as "wrong color" (and un-marks any that now sell)
+async function setInterior(cid,col){ const c=D.cars.find(x=>String(x.car_id)===String(cid)); if(!c) return;
+  try{ const r=await call({act:'int:'+col,car_id:Number(cid),part:''}); D.marks=r.marks||D.marks; }catch(err){ toast(err.message); return; }
+  for(const p of c.parts){ const cr=colRule(p); if(!cr) continue; const k=key(cid,p.part), cur=(D.marks||{})[k];
+    try{ if(!cur&&cr.skip.includes(col)){ const r=await call({act:'color:'+col,car_id:Number(cid),part:p.part}); D.marks=r.marks||D.marks; }
+         else if(cur&&String(cur).startsWith('color:')&&!cr.skip.includes(col)){ const r=await call({act:'undo',car_id:Number(cid),part:p.part}); D.marks=r.marks||D.marks; } }catch(err){ toast(err.message); } }
+  rerenderCar(cid); }
+document.addEventListener('click',async e=>{
+  const ib=e.target.closest('button[data-ic]'); if(ib){ e.preventDefault(); await setInterior(ib.dataset.c, ib.dataset.ic); toast('Interior: '+ib.dataset.ic); return; }
+  const wb=e.target.closest('button[data-wc]'); if(wb){ e.preventDefault(); const k=key(wb.dataset.c,wb.dataset.p); openWC[k]=!openWC[k]; rerenderCar(wb.dataset.c); return; }
+  const pb=e.target.closest('button[data-pc]'); if(pb){ e.preventDefault(); const cid=pb.dataset.c, col=pb.dataset.pc, c=D.cars.find(x=>String(x.car_id)===String(cid)), p=c&&c.parts.find(x=>x.part===pb.dataset.p);
+    delete openWC[key(cid,pb.dataset.p)]; await setInterior(cid,col); const cr=p&&colRule(p); if(cr&&!cr.skip.includes(col)) toast(col+' sells for this one — pull it'); return; }
+});
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button[data-a]'); if(!b) return; e.preventDefault();
   const a=b.dataset.a, cid=b.dataset.c, part=b.dataset.p, k=key(cid,part); if(busy[k]) return;
