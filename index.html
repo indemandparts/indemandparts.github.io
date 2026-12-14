@@ -35,6 +35,7 @@ main{padding:10px 10px 80px}
 .ph .noimg{width:84px;height:84px;border-radius:8px;background:#eee;flex:none;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:12px}
 .pn{font-weight:700;font-size:17px}
 .pm{font-size:14px;color:var(--mut);margin-top:2px}
+.loc{font-size:15px;font-weight:600;background:#eef6ff;border-left:3px solid #1c7ed6;padding:6px 8px;margin-top:8px;border-radius:4px}
 .tip{font-size:14px;background:#fff8e6;border-left:3px solid var(--warn);padding:6px 8px;margin-top:8px;border-radius:4px}
 .btns{display:flex;gap:8px;margin-top:10px}
 .btns button{flex:1;font:inherit;font-weight:700;font-size:16px;padding:14px 6px;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--ink)}
@@ -84,13 +85,15 @@ function head(){
    '<div class="bar"><i style="width:'+(all.length?Math.round(done/all.length*100):0)+'%"></i></div>'+
    '<div class="stats"><span>Done <b>'+done+'/'+all.length+'</b></span><span>Pulled <b>'+got.length+'</b></span><span>Your pay <b>'+money(pay)+'</b></span><span>Left ~<b>'+Math.round(left)+' min</b></span></div>';
 }
+function tipHTML(t){ t=String(t||''); if(!t) return ''; const seg=t.split(' · '); let loc=''; if(seg[0].startsWith('📍')){ loc=seg.shift().replace(/^📍\s*/,''); }
+  return (loc?'<div class="loc">📍 '+esc(loc)+'</div>':'')+(seg.length&&seg.join('').trim()?'<div class="tip">💡 '+esc(seg.join(' · '))+'</div>':''); }
 function partHTML(c,p){
   const k=key(c.car_id,p.part), s=(D.marks||{})[k], img=pics[c.car_id]&&pics[c.car_id][p.part];
   const ph=img?'<img alt="" loading="lazy" src="'+(String(img).startsWith('data:')?'':'data:image/jpeg;base64,')+esc(img)+'">':'<div class="noimg">'+(pics[c.car_id]?'no photo':'…')+'</div>';
   const lab={got:'✓ Pulled',gone:'Gone — not on car',damaged:'Damaged — left it'};
   const act=s?'<div class="state '+s+'">'+lab[s]+'<button data-a="undo" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Undo</button></div>'
     :'<div class="btns"><button class="got" data-a="got" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Got it</button><button class="gone" data-a="gone" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Gone</button><button class="dmg" data-a="damaged" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Damaged</button></div>';
-  return '<div class="pt'+(s?' marked':'')+'"><div class="ph">'+ph+'<div><div class="pn">'+esc(p.part)+'</div><div class="pm">~'+Math.round(p.min||0)+' min · you get '+money(p.fee)+'</div></div></div>'+(p.tip?'<div class="tip">💡 '+esc(p.tip)+'</div>':'')+act+'</div>';
+  return '<div class="pt'+(s?' marked':'')+'"><div class="ph">'+ph+'<div><div class="pn">'+esc(p.part)+'</div><div class="pm">~'+Math.round(p.min||0)+' min · you get '+money(p.fee)+'</div></div></div>'+tipHTML(p.tip)+act+'</div>';
 }
 function carHTML(c,open){
   const m=D.marks||{}, n=c.parts.length, d=c.parts.filter(p=>m[key(c.car_id,p.part)]).length, fee=c.parts.reduce((a,p)=>a+(Number(p.fee)||0),0), min=c.parts.reduce((a,p)=>a+(Number(p.min)||0),0);
