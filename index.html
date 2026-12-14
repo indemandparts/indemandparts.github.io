@@ -42,6 +42,10 @@ img.zoom{cursor:zoom-in}.bigpic{position:fixed;inset:0;z-index:50;background:rgb
 .irow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);font-size:14px;font-weight:600}
 .chip{font:inherit;font-size:14px;padding:8px 10px;border-radius:18px;border:1px solid #bbb;background:#fff}.chip.on{background:#111;color:#fff;border-color:#111}
 .btns .wc{border-color:#7048e8;color:#7048e8}.wcq{margin-top:8px;font-size:14px;font-weight:600}.wcq .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.donebar{margin:18px 4px 30px;text-align:center}#donebtn{width:100%;font:inherit;font-weight:800;font-size:18px;padding:16px;border-radius:12px;border:0;background:#111;color:#fff}#donebtn.arm{background:#c92a2a}.dn{font-size:13px;color:var(--mut);margin-top:6px}
+.sum{background:#fff;border-radius:12px;padding:20px;margin:16px 4px;text-align:center;font-size:17px}.sg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0}.sg div{background:#f4f2ee;border-radius:10px;padding:12px;font-size:14px}.sg i{display:block;font-style:normal;font-size:28px;font-weight:800}.sp{color:var(--mut);font-size:15px}
+#wm{position:fixed;inset:-50%;z-index:40;pointer-events:none;display:flex;flex-wrap:wrap;gap:60px 80px;align-content:center;justify-content:center;transform:rotate(-28deg);opacity:.07;font:700 18px system-ui,sans-serif;color:#000;user-select:none}
+#wm span{white-space:nowrap}
 .tip{font-size:14px;background:#fff8e6;border-left:3px solid var(--warn);padding:6px 8px;margin-top:8px;border-radius:4px}
 .btns{display:flex;gap:8px;margin-top:10px}
 .btns button{flex:1;font:inherit;font-weight:700;font-size:16px;padding:14px 6px;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--ink)}
@@ -73,13 +77,22 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const money=n=>'$'+(Math.round((Number(n)||0)*100)/100).toFixed(2).replace(/\.00$/,'');
 const key=(c,p)=>c+'|'+p;
 function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200);}
+// this phone's id: the first phone to open a link owns it
+const dev=(()=>{ try{ let v=localStorage.getItem('idp_dev'); if(!v){ v=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join(''); localStorage.setItem('idp_dev',v); } return v; }catch(e){ return 'np'+Date.now().toString(36); } })();
 async function call(body){
-  const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({t},body))});
+  const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({t,d:dev},body))});
   let j={};try{j=await r.json();}catch(e){}
   if(!r.ok||j.error) throw new Error(j.error||'Network problem — try again');
   return j;
 }
-function fail(m){ $('#hd').innerHTML='<div class="brand">IDP · HOME OF THE JUNK YARD DOGS</div><div class="who">Pull list</div>'; $('#mn').innerHTML='<div class="msg"><b>'+esc(m)+'</b>Ask for today\'s link.</div>'; }
+function fail(m){ $('#hd').innerHTML='<div class="brand">IDP · HOME OF THE JUNK YARD DOGS</div><div class="who">Pull list</div>'; $('#mn').innerHTML='<div class="msg"><b>'+esc(m)+'</b>'+(/expired|turned off|not valid/i.test(m)?'Ask for today\'s link.':/another phone/i.test(m)?'Open it on the phone it was first opened on, or ask for a reset.':'')+'</div>'; }
+// END OF DAY: a summary, and the link locks for good
+function showSummary(x){ D=null; const wm=document.getElementById('wm'); if(wm) wm.remove();
+  $('#hd').innerHTML='<div class="brand">IDP · HOME OF THE JUNK YARD DOGS</div><div class="who">'+esc(x.picker||'')+' — day finished</div>';
+  $('#mn').innerHTML='<div class="sum"><b>Nice work. This list is closed.</b><div class="sg"><div><i>'+Number(x.pulled||0)+'</i>pulled</div><div><i>'+Number(x.gone||0)+'</i>gone</div><div><i>'+Number(x.damaged||0)+'</i>damaged</div><div><i>'+Number(x.wrong_color||0)+'</i>wrong color</div></div><div class="sp">'+(Number(x.pulled||0)+Number(x.gone||0)+Number(x.damaged||0)+Number(x.wrong_color||0))+' of '+Number(x.total||0)+' parts checked · your pay '+money(x.pay)+'</div></div>'; }
+// WATERMARK: name · date · link id across the screen (a screenshot shows whose list it was)
+function watermark(txt){ if(!txt||document.getElementById('wm')) return; const w=document.createElement('div'); w.id='wm'; w.setAttribute('aria-hidden','true');
+  w.innerHTML=Array.from({length:40},()=>'<span>'+esc(txt)+'</span>').join(''); document.body.appendChild(w); }
 function head(){
   const all=[],m=D.marks||{}; for(const c of D.cars) for(const p of c.parts) all.push({c,p,s:m[key(c.car_id,p.part)]});
   const done=all.filter(x=>x.s).length, got=all.filter(x=>x.s==='got'), pay=got.reduce((a,x)=>a+(Number(x.p.fee)||0),0);
@@ -121,8 +134,13 @@ function carHTML(c,open){
 function render(){
   head();
   const open=new Set([...document.querySelectorAll('details.car[open]')].map(e=>e.dataset.car));
-  $('#mn').innerHTML=D.cars.length?D.cars.map(c=>carHTML(c,open.has(String(c.car_id)))).join(''):'<div class="msg"><b>Nothing on this list.</b></div>';
+  $('#mn').innerHTML=(D.cars.length?D.cars.map(c=>carHTML(c,open.has(String(c.car_id)))).join(''):'<div class="msg"><b>Nothing on this list.</b></div>')+
+    '<div class="donebar"><button id="donebtn">I\'m done for the day</button><div class="dn">Tap when you leave the yard. The list closes for good.</div></div>';
 }
+let doneArm=0;
+document.addEventListener('click',async e=>{ const b=e.target.closest('#donebtn'); if(!b) return; e.preventDefault();
+  if(!doneArm){ doneArm=1; b.textContent='Tap again to finish — it can\'t be reopened'; b.classList.add('arm'); setTimeout(()=>{ doneArm=0; const x=document.getElementById('donebtn'); if(x){ x.textContent='I\'m done for the day'; x.classList.remove('arm'); } },5000); return; }
+  b.disabled=true; try{ const r=await call({act:'done'}); showSummary(r); }catch(err){ toast(err.message); b.disabled=false; doneArm=0; } });
 function rerenderCar(cid){
   const el=document.querySelector('details.car[data-car="'+cid+'"]'), c=D.cars.find(x=>String(x.car_id)===String(cid));
   if(!el||!c) return render();
@@ -157,7 +175,7 @@ document.addEventListener('click',async e=>{
   delete busy[k]; rerenderCar(cid);
 });
 if(!/^[0-9a-f]{36}$/.test(t)) return fail('This link is not valid.');
-call({}).then(j=>{ D=j; D.cars=D.cars||[]; D.marks=D.marks||{}; render(); }).catch(e=>fail(e.message));
+call({}).then(j=>{ if(j.done) return showSummary(j); D=j; D.cars=D.cars||[]; D.marks=D.marks||{}; watermark(j.wm); render(); }).catch(e=>fail(e.message));
 })();
 </script>
 </body>
