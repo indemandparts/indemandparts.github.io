@@ -156,12 +156,28 @@ function carHTML(c,open){
   const ic=icolOf(c.car_id), hasCol=c.parts.some(p=>colRule(p));
   const irow=true?'<div class="irow"><span>Interior color:</span>'+COLS.map(([nm,e])=>'<button class="chip'+(ic===nm?' on':'')+'" data-ic="'+nm+'" data-c="'+c.car_id+'">'+e+' '+nm+'</button>').join('')+'</div>':'';
   return '<details class="car'+(d===n?' done':'')+'" data-car="'+c.car_id+'"'+(open?' open':'')+'><summary><div class="row"><small>ROW</small>'+esc(c.row||'?')+'</div><div class="cn"><b>'+esc(c.car)+'</b><span>'+d+'/'+n+' done · '+n+' part'+(n>1?'s':'')+' · ~'+Math.round(min)+' min · '+money(fee)+'</span></div></summary>'+irow+
-    c.parts.map(p=>partHTML(c,p)).join('')+'</details>';
+    carActs(c)+c.parts.map(p=>partHTML(c,p)).join('')+'</details>';
 }
+// SOMEONE'S ON IT / CAN'T FIND: car-level taps. A taken car drops to the end with a come-back time.
+const RECHECK_MIN=45;
+const takenAt=cid=>{ const v=(D.marks||{})[cid+'|__taken']; return v?new Date(v):null; };
+const nofind=cid=>!!(D.marks||{})[cid+'|__nofind'];
+function carActs(c){ const ta=takenAt(c.car_id);
+  if(nofind(c.car_id)) return '<div class="irow" style="color:#c92a2a">🔍 Couldn\'t find this car</div>';
+  if(ta){ const back=new Date(ta.getTime()+RECHECK_MIN*60000); return '<div class="irow" style="color:#e67700">⏳ Someone\'s on it — come back after '+esc(back.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))+' <button class="chip" data-ca="untaken" data-c="'+c.car_id+'">I\'m back on it</button></div>'; }
+  return '<div class="irow"><button class="chip" data-ca="taken" data-c="'+c.car_id+'">⏳ Someone\'s on it</button><button class="chip" data-ca="nofind" data-c="'+c.car_id+'">🔍 Can\'t find car</button></div>'; }
+const carRank=c=>nofind(c.car_id)?2:takenAt(c.car_id)?1:0;
+document.addEventListener('click',async e=>{ const b=e.target.closest('button[data-ca]'); if(!b) return; e.preventDefault(); b.disabled=true;
+  try{ const r=await call({act:b.dataset.ca,car_id:Number(b.dataset.c)}); if(r.marks) D.marks=r.marks; toast(b.dataset.ca==='taken'?'Moved to the end — come back in '+RECHECK_MIN+' min':b.dataset.ca==='nofind'?'Marked can\'t find':'Back on your list'); render(); }catch(err){ toast(err.message); b.disabled=false; } });
+const nudged={};
+setInterval(()=>{ if(!D) return; for(const c of D.cars){ const ta=takenAt(c.car_id); if(ta&&!nudged[c.car_id]&&Date.now()>ta.getTime()+RECHECK_MIN*60000){ nudged[c.car_id]=1; toast('⏳ Time to check Row '+(c.row||'?')+' again — '+c.car); } } },60000);
+// LIVE LIST: new cars from the scouts show up by themselves
+setInterval(async()=>{ if(!D||document.querySelector('.wcq')||Object.keys(busy).some(k=>busy[k])) return; try{ const j=await call({}); if(!j||j.done||!Array.isArray(j.cars)) return;
+  const sig=x=>JSON.stringify(x.map(c=>[c.car_id,c.parts.length])); if(sig(j.cars)!==sig(D.cars)){ const nw=j.cars.length-D.cars.length; D.cars=j.cars; D.marks=j.marks||D.marks; render(); if(nw>0) toast(nw+' new car'+(nw>1?'s':'')+' added to your list'); else toast('Your list was updated'); } }catch(e){} },60000);
 function render(){
   head();
   const open=new Set([...document.querySelectorAll('details.car[open]')].map(e=>e.dataset.car));
-  $('#mn').innerHTML=(D.cars.length?D.cars.map(c=>carHTML(c,open.has(String(c.car_id)))).join(''):'<div class="msg"><b>Nothing on this list.</b></div>')+
+  $('#mn').innerHTML=(D.cars.length?D.cars.slice().sort((a,b)=>carRank(a)-carRank(b)).map(c=>carHTML(c,open.has(String(c.car_id)))).join(''):'<div class="msg"><b>Nothing here yet.</b>New cars show up by themselves as the scouts send them.</div>')+
     '<div class="donebar"><button id="donebtn">I\'m done for the day</button><div class="dn">Tap when you leave the yard. The list closes for good.</div></div>';
 }
 let doneArm=0;
