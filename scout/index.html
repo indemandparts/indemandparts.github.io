@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#111111">
+<title>IDP · Scout</title>
+<style>
+:root{--ink:#111;--mut:#666;--line:#ddd;--bg:#f4f2ee;--card:#fff;--acc:#e8590c;--ok:#2b8a3e;--bad:#c92a2a;--warn:#e67700}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.35 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:#111;color:#fff;padding:12px 14px 10px;padding-top:max(12px,env(safe-area-inset-top))}
+.brand{font-weight:800;letter-spacing:.5px;font-size:15px;color:#ffb27a}.who{font-size:20px;font-weight:700;margin-top:2px}.sub{font-size:14px;color:#bbb}
+.bar{height:8px;background:#333;border-radius:4px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);width:0}
+main{padding:10px 10px 90px}
+.rowg{background:var(--card);border-radius:12px;margin:0 0 10px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.rowg>summary{list-style:none;padding:14px;font-weight:800;font-size:19px}.rowg>summary::-webkit-details-marker{display:none}
+.carb{display:flex;gap:10px;align-items:center;width:100%;text-align:left;font:inherit;padding:12px 14px;border:0;border-top:1px solid var(--line);background:#fff}
+.carb b{display:block}.carb span{font-size:14px;color:var(--mut)}.carb .dot{width:14px;height:14px;border-radius:50%;background:#ccc;flex:none}
+.carb.done .dot{background:var(--ok)}.carb.nofind .dot{background:#888}.carb.taken .dot{background:var(--warn)}.carb.gone .dot{background:var(--bad)}
+.card{background:var(--card);border-radius:12px;padding:14px;margin:0 0 10px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+h2{margin:0 0 4px;font-size:21px}.note{font-size:14px;color:var(--mut)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.seg button{flex:1;min-width:30%;font:inherit;font-weight:700;font-size:16px;padding:13px 6px;border-radius:10px;border:2px solid var(--line);background:#fff}
+.seg button.on{background:#111;color:#fff;border-color:#111}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.shot{display:block;text-align:center;padding:12px 6px;border-radius:10px;border:1px dashed #8a8a8a;background:#fff;font-size:15px;font-weight:600}
+.shot.ok{border-style:solid;border-color:var(--ok);color:var(--ok);background:#eef7ee}.shot.need{border-color:var(--bad);color:var(--bad)}
+.shot small{display:block;font-weight:500;color:var(--mut);font-size:12px}
+.lk{border-top:1px solid var(--line);padding:10px 0}.lk b{font-size:16px}.lk .loc{font-size:13px;color:#1c7ed6;margin-top:2px}
+.lk .seg button{padding:10px 4px;font-size:14px}
+.big{width:100%;font:inherit;font-weight:800;font-size:18px;padding:16px;border-radius:12px;border:0;background:#111;color:#fff;margin-top:12px}
+.big.red{background:var(--bad)}.big.gray{background:#fff;color:#111;border:2px solid #111}
+.two{display:flex;gap:8px}.two button{flex:1}
+textarea,input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #bbb;border-radius:10px;margin-top:6px}
+.mic{font:inherit;font-weight:700;padding:12px;border-radius:10px;border:2px solid #1c7ed6;color:#1c7ed6;background:#fff;width:100%;margin-top:6px}.mic.on{background:#1c7ed6;color:#fff}
+.warn{background:#fff4e6;border-left:3px solid var(--warn);padding:8px 10px;border-radius:6px;font-size:14px;margin-top:8px}
+.msg{margin:40px 16px;text-align:center;font-size:18px}.msg b{display:block;font-size:22px;margin-bottom:6px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:20px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;z-index:20}#toast.on{opacity:1}
+#q{position:fixed;left:0;right:0;bottom:0;background:#fff4e6;color:#8a4b00;font-size:14px;padding:8px 12px;text-align:center;display:none;z-index:10}
+.tools{display:flex;gap:8px;margin:0 0 10px}.tools label,.tools button{flex:1;text-align:center;font:inherit;font-weight:700;font-size:15px;padding:12px 6px;border-radius:10px;border:2px solid #111;background:#fff}
+</style>
+</head>
+<body>
+<header id="hd"><div class="brand">IDP · SCOUT</div><div class="who">Loading your cars…</div></header>
+<main id="mn"></main>
+<div id="q"></div><div id="toast"></div>
+<script>
+(()=>{
+const API='https://wppatpbuwdvnpflthluu.supabase.co/functions/v1/scout';
+const t=new URLSearchParams(location.search).get('t')||'';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dev=(()=>{ try{ let v=localStorage.getItem('idp_dev'); if(!v){ v=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join(''); localStorage.setItem('idp_dev',v); } return v; }catch(e){ return 'np'+Date.now().toString(36); } })();
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200);}
+let D=null, cur=null, openRow=null, rec=null;
+// the shot list: what to photograph on every car. More than one photo per spot is fine (and better).
+const SHOTS=[['vin','VIN sticker','door jamb — angle the light'],['dash','Dash + front seats',''],['rear','Rear seats',''],['doors','Door panels',''],['hood','Engine bay — wide',''],['close','Engine bay — close','modules, ABS unit, labels'],['trunk','Trunk / cargo','jack kit, cover'],['badge','Trim badge (rear)',''],['wheels','Wheels','']];
+const Q=[]; let QB=false; try{ const x=JSON.parse(localStorage.getItem('idp_sq_'+t)||'[]'); if(Array.isArray(x)) Q.push(...x.filter(z=>!z.photo)); }catch(e){}
+const qsave=()=>{ try{ localStorage.setItem('idp_sq_'+t,JSON.stringify(Q.filter(z=>!z.photo))); }catch(e){} };
+function qshow(){ const e=$('#q'); e.style.display=Q.length?'block':'none'; e.textContent=Q.length?Q.length+' waiting for signal — keep this page open, it sends by itself':''; }
+async function post(body){ const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({t,d:dev},body))}); let j={}; try{ j=await r.json(); }catch(e){} if(!r.ok||j.error){ const er=new Error(j.error||'Network problem'); er.hard=!!j.error&&r.status<500; throw er; } return j; }
+async function flush(){ if(QB||!Q.length) return; QB=true; try{ while(Q.length){ const x=Q[0]; try{ const j=await post(x); if(j.state&&D) D.state=j.state; else if(x.photo&&D){ const k=x.car_id+'|'+x.slot; D.state.photos[k]=(D.state.photos[k]||0)+1; } Q.shift(); qsave(); }catch(e){ if(e.hard){ Q.shift(); qsave(); toast(e.message); } else break; } } } finally{ QB=false; qshow(); if(D) render(); } }
+setInterval(flush,15000); window.addEventListener('online',flush);
+function send(body){ Q.push(body); qsave(); qshow(); flush(); }
+const st=()=>D.state||{st:{},parts:{},photos:{},notes:{},misc:{}};
+const carSt=id=>(st().st||{})[id];
+const shots=(id,k)=>Number((st().photos||{})[id+'|'+k]||0)+Q.filter(x=>x.photo&&x.car_id===id&&x.slot===k).length;
+function fail(m){ $('#hd').innerHTML='<div class="brand">IDP · SCOUT</div><div class="who">Scout list</div>'; $('#mn').innerHTML='<div class="msg"><b>'+esc(m)+'</b>'+(/expired|turned off|not valid/i.test(m)?'Ask for a new link.':/another phone/i.test(m)?'Open it on the phone it was first opened on.':'')+'</div>'; }
+function head(){ const n=D.cars.length, d=D.cars.filter(c=>['done','nofind'].includes(carSt(c.car_id))).length;
+  $('#hd').innerHTML='<div class="brand">IDP · SCOUT</div><div class="who">'+esc(D.scout)+' · '+esc(D.yard||'')+'</div><div class="sub">'+d+' of '+n+' cars done · '+esc(new Date(D.expires).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'}))+' link ends</div><div class="bar"><i style="width:'+(n?Math.round(100*d/n):0)+'%"></i></div>'; }
+const rk=r=>String(r||'').replace(/\d+/g,d=>d.padStart(5,'0'));
+function listHTML(){ const R=new Map(); for(const c of D.cars){ const k=String(c.row||'?'); if(!R.has(k)) R.set(k,[]); R.get(k).push(c); }
+  const rows=[...R.entries()].sort((a,b)=>rk(a[0]).localeCompare(rk(b[0]))); const open=openRow??(rows.find(([,cs])=>cs.some(c=>!['done','nofind'].includes(carSt(c.car_id))))||[null])[0];
+  return '<div class="tools"><label>📦 Loose part<input type="file" accept="image/*" capture="environment" hidden id="loose"></label><label>➕ Car not on list<input type="file" accept="image/*" capture="environment" hidden id="newcar"></label></div>'+
+   rows.map(([rw,cs])=>{ const tk=x=>carSt(x.car_id)==='taken'?1:0; cs=cs.slice().sort((a,b)=>tk(a)-tk(b)); const nd=cs.filter(c=>['done','nofind'].includes(carSt(c.car_id))).length;
+    return '<details class="rowg" data-row="'+esc(rw)+'"'+(rw===open?' open':'')+'><summary>'+(nd===cs.length?'✅ ':'')+'Row '+esc(rw)+' <span class="note">· '+cs.length+' cars · '+nd+' done</span></summary>'+cs.map(c=>{ const s=carSt(c.car_id)||'';
+      return '<button class="carb '+esc(s==='status'?'':s)+'" data-car="'+c.car_id+'"><span class="dot"></span><span><b>'+esc(c.car)+'</b><span>'+(s==='done'?'✓ done':s==='nofind'?'can\'t find':s==='taken'?'⏳ someone on it — come back':s==='gone'?'gone':'')+(c.days!=null?' · '+esc(c.days)+' days':'')+'</span></span></button>'; }).join('')+'</details>'; }).join(''); }
+function carHTML(c){ const id=c.car_id, S=st(), mi=S.misc||{}, novin=(id+'|novin') in mi, vinT=mi[id+'|vin']||'', dr=mi[id+'|drive']||'', stat=rec.status;
+  const shot=([k,t,h])=>{ const n=shots(id,k), need=k==='vin'&&!novin&&!vinT&&!n; return '<label class="shot'+(n?' ok':need?' need':'')+'">'+(n?'✓ ':'📷 ')+esc(t)+(n>1?' ('+n+')':n?'':'')+(h?'<small>'+esc(h)+'</small>':'')+'<input type="file" accept="image/*" capture="environment" hidden data-slot="'+k+'"></label>'; };
+  const look=(c.look||[]).map(l=>{ const v=(S.parts||{})[id+'|'+l.part]||''; const loc=String(l.tip||'').split(' · ').find(x=>x.startsWith('📍'));
+    return '<div class="lk"><b>'+esc(l.part)+'</b>'+(loc?'<div class="loc">'+esc(loc)+'</div>':'')+'<div class="seg">'+[['there','✓ There'],['ground','🟢 On ground'],['gone','✗ Gone']].map(([k,t2])=>'<button data-part="'+esc(l.part)+'" data-pv="'+k+'" class="'+(v===k?'on':'')+'">'+t2+'</button>').join('')+'</div></div>'; }).join('');
+  return '<button class="big gray" id="back">◀ Row '+esc(c.row)+'</button><div class="card" style="margin-top:10px"><h2>Row '+esc(c.row)+' · '+esc(c.car)+'</h2><div class="note">'+(c.days!=null?esc(c.days)+' days on yard':'')+'</div>'+
+   '<div class="two" style="margin-top:10px"><button class="big gray" style="margin:0" id="nofind">🔍 Can\'t find it</button><button class="big gray" style="margin:0" id="taken">⏳ Someone\'s on it</button></div></div>'+
+   '<div class="card"><b>Is the car here?</b><div class="seg">'+[['there','✓ There'],['stripped','Partly stripped'],['gone','Crushed / gone']].map(([k,t2])=>'<button data-st="'+k+'" class="'+(stat===k?'on':'')+'">'+t2+'</button>').join('')+'</div>'+
+   (stat==='gone'?'':'<div style="margin-top:12px"><b>Body</b> <span class="note">crash damage usually means the engine and trans ran</span><div class="seg">'+[['crash','💥 Crashed'],['clean','✨ Clean body'],['flood','🌊 Flood / water']].map(([k,t2])=>'<button data-dr="'+k+'" class="'+(dr===k?'on':'')+'">'+t2+'</button>').join('')+'</div></div>')+'</div>'+
+   (stat==='gone'?'':'<div class="card"><b>Photos</b> <span class="note">take as many as you want of each</span><div class="shots">'+SHOTS.map(shot).join('')+'<label class="shot">📷 Anything else<small>loose part, damage, label</small><input type="file" accept="image/*" capture="environment" hidden data-slot="snap"></label></div>'+
+   (novin?'<div class="warn">No VIN plate — shoot the <b>dash VIN through the windshield</b> (driver side, bottom corner), or the <b>emissions label</b> under the hood. Then the trim badge.</div>':'')+
+   '<div class="two" style="margin-top:8px"><button class="big gray" style="margin:0;font-size:15px" id="novin">'+(novin?'✓ No VIN plate':'No VIN plate?')+'</button></div><input type="text" id="vin" maxlength="17" placeholder="Or type the VIN (17 characters)" value="'+esc(vinT)+'" autocapitalize="characters"></div>'+
+   (look?'<div class="card"><b>Look for</b> <span class="note">tap what you see</span>'+look+'</div>':'')+
+   '<div class="card"><b>Notes</b> <span class="note">complete, trashed, parts on the ground, tools needed…</span><div class="note" id="oldn">'+esc((S.notes||{})[id]||'')+'</div><textarea id="nt" rows="2" placeholder="Type or use the mic"></textarea><button class="mic" id="mic">🎤 Hold to talk</button></div>')+
+   '<button class="big" id="save"'+(stat?'':' disabled')+'>Save &amp; next car ▶</button>'+(stat?'':'<p class="note" style="text-align:center">Pick There / Partly stripped / Gone to save.</p>'); }
+function render(){ if(!D) return; head(); const m=$('#mn'); const c=cur&&D.cars.find(x=>x.car_id===cur);
+  m.innerHTML=c?carHTML(c):listHTML(); wire(c); }
+async function shrink(f){ const img=await new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=URL.createObjectURL(f); }); const M=1600, s=Math.min(1,M/Math.max(img.width,img.height)); const cv=document.createElement('canvas'); cv.width=Math.round(img.width*s); cv.height=Math.round(img.height*s); cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height); return cv.toDataURL('image/jpeg',0.78); }
+function wire(c){ const m=$('#mn'); const on=(sel,f)=>{ for(const x of m.querySelectorAll(sel)) x.onclick=()=>f(x); };
+  for(const d of m.querySelectorAll('details[data-row]')) d.addEventListener('toggle',()=>{ if(d.open){ openRow=d.dataset.row; for(const x of m.querySelectorAll('details[data-row]')) if(x!==d) x.open=false; } });
+  on('[data-car]',x=>{ cur=Number(x.dataset.car); const s=carSt(cur); rec={status:['there','stripped','gone'].includes(s)?s:null}; render(); scrollTo(0,0); });
+  const ph=async(inp,car,slot,after)=>{ const f=inp.files&&inp.files[0]; if(!f) return; try{ const d=await shrink(f); send({photo:d,car_id:car,slot}); toast('Photo saved'); if(after) after(); render(); }catch(e){ toast('Could not read that photo'); } };
+  const lo=$('#loose'); if(lo) lo.onchange=()=>ph(lo,0,'loose',()=>{ const n=prompt('What is it, and which car is it near? (optional)'); if(n) send({act:'loose',car_id:0,val:n}); });
+  const nc=$('#newcar'); if(nc) nc.onchange=()=>ph(nc,0,'newcar',()=>{ const n=prompt('Row and year/make/model (then shoot its VIN with Anything else)'); if(n) send({act:'newcar',car_id:0,val:n}); });
+  if(!c) return; const id=c.car_id;
+  on('#back',()=>{ cur=null; render(); });
+  on('#nofind',()=>{ send({act:'nofind',car_id:id}); D.state.st[id]='nofind'; toast('Marked can\'t find'); next(); });
+  on('#taken',()=>{ send({act:'taken',car_id:id}); D.state.st[id]='taken'; toast('Moved to the end — come back later'); cur=null; render(); });
+  on('[data-st]',x=>{ rec.status=x.dataset.st; send({act:'status',car_id:id,val:rec.status}); render(); });
+  on('[data-dr]',x=>{ send({act:'drive',car_id:id,val:x.dataset.dr}); D.state.misc[id+'|drive']=x.dataset.dr; render(); });
+  on('[data-pv]',x=>{ send({act:'part',car_id:id,part:x.dataset.part,val:x.dataset.pv}); D.state.parts[id+'|'+x.dataset.part]=x.dataset.pv; render(); });
+  on('#novin',()=>{ send({act:'novin',car_id:id,val:'1'}); D.state.misc[id+'|novin']='1'; render(); });
+  const vin=$('#vin'); if(vin) vin.onchange=()=>{ const v=vin.value.toUpperCase().replace(/[^A-HJ-NPR-Z0-9]/g,''); if(v.length===17){ send({act:'vin',car_id:id,val:v}); D.state.misc[id+'|vin']=v; toast('VIN saved'); } else toast('A VIN is 17 characters — no I, O or Q'); };
+  for(const inp of m.querySelectorAll('[data-slot]')) inp.onchange=()=>ph(inp,id,inp.dataset.slot);
+  const nt=$('#nt'); const saveNote=()=>{ const v=nt.value.trim(); if(v){ send({act:'note',car_id:id,val:v}); D.state.notes[id]=((D.state.notes[id]||'')+(D.state.notes[id]?' · ':'')+v); nt.value=''; $('#oldn').textContent=D.state.notes[id]; } }; if(nt) nt.onchange=saveNote;
+  const mic=$('#mic'), SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(mic){ if(!SR){ mic.textContent='🎤 Use the keyboard mic to talk'; mic.disabled=true; } else { let r=null;
+    const start=e=>{ e.preventDefault(); if(r) return; r=new SR(); r.lang='en-US'; r.interimResults=false; r.continuous=true; r.onresult=ev=>{ let s=''; for(let i=ev.resultIndex;i<ev.results.length;i++) s+=ev.results[i][0].transcript; nt.value=(nt.value+' '+s).trim(); }; r.onend=()=>{ r=null; mic.classList.remove('on'); mic.textContent='🎤 Hold to talk'; saveNote(); }; try{ r.start(); mic.classList.add('on'); mic.textContent='Listening… let go when done'; }catch(er){ r=null; } };
+    const stop=()=>{ if(r) r.stop(); }; mic.addEventListener('touchstart',start,{passive:false}); mic.addEventListener('mousedown',start); mic.addEventListener('touchend',stop); mic.addEventListener('mouseup',stop); } }
+  on('#save',x=>{ if(!rec.status) return; if(rec.status!=='gone'&&!shots(id,'vin')&&!((id+'|novin') in D.state.misc)&&!D.state.misc[id+'|vin']){ if(!confirm('No VIN photo yet. Save anyway?')) return; } if(nt&&nt.value.trim()) saveNote(); x.disabled=true; send({act:'done',car_id:id}); D.state.st[id]='done'; toast('Saved'); next(); });
+  function next(){ const row=String(c.row); const todo=x=>!['done','nofind','taken'].includes(carSt(x.car_id))&&x.car_id!==id; const n=D.cars.find(x=>String(x.row)===row&&todo(x)); if(n){ cur=n.car_id; rec={status:null}; } else { cur=null; openRow=null; } render(); scrollTo(0,0); }
+}
+(async()=>{ if(!/^[0-9a-f]{36}$/.test(t)) return fail('This link is not valid.'); try{ D=await post({}); D.state=D.state||{}; for(const k of ['st','parts','photos','notes','misc']) D.state[k]=D.state[k]||{}; render(); qshow(); flush(); }catch(e){ fail(e.message); } })();
+})();
+</script>
+</body>
+</html>
