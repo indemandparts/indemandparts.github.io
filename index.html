@@ -46,6 +46,13 @@ img.zoom{cursor:zoom-in}.bigpic{position:fixed;inset:0;z-index:50;background:rgb
 .sum{background:#fff;border-radius:12px;padding:20px;margin:16px 4px;text-align:center;font-size:17px}.sg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0}.sg div{background:#f4f2ee;border-radius:10px;padding:12px;font-size:14px}.sg i{display:block;font-style:normal;font-size:28px;font-weight:800}.sp{color:var(--mut);font-size:15px}
 #wm{position:fixed;inset:-50%;z-index:40;pointer-events:none;display:flex;flex-wrap:wrap;gap:60px 80px;align-content:center;justify-content:center;transform:rotate(-28deg);opacity:.07;font:700 18px system-ui,sans-serif;color:#000;user-select:none}
 #wm span{white-space:nowrap}
+.pt.tk{margin:10px 10px;border:2px dashed #c9c2b6;border-radius:10px;background:#fffdf8;position:relative}
+.tkh{display:flex;justify-content:space-between;align-items:center;font:800 12px ui-monospace,Menlo,monospace;letter-spacing:.8px;color:#8a7f6e;margin:-2px 0 8px;text-transform:uppercase}
+.tkh b{color:#111;font-size:13px}
+.pt.tk.marked{opacity:.75;border-style:solid}
+.tkl{font-size:14px;font-weight:600;padding:6px 8px;margin-top:6px;border-radius:4px}
+.tkl.q{background:#e6fcf5;border-left:3px solid #0ca678}.tkl.ai{background:#fff0f6;border-left:3px solid #d6336c}
+.tkl.pg{background:#f1f3f5;border-left:3px solid #495057}.tkl.tl{background:#fff4e6;border-left:3px solid #f08c00}
 .tip{font-size:14px;background:#fff8e6;border-left:3px solid var(--warn);padding:6px 8px;margin-top:8px;border-radius:4px}
 .btns{display:flex;gap:8px;margin-top:10px}
 .btns button{flex:1;font:inherit;font-weight:700;font-size:16px;padding:14px 6px;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--ink)}
@@ -117,10 +124,13 @@ function head(){
    '<div class="bar"><i style="width:'+(all.length?Math.round(done/all.length*100):0)+'%"></i></div>'+
    '<div class="stats"><span>Done <b>'+done+'/'+all.length+'</b></span><span>Pulled <b>'+got.reduce((a,x)=>a+qn(x.s),0)+'</b></span><span>Your pay <b>'+money(pay)+'</b></span><span>Left ~<b>'+Math.round(left)+' min</b></span></div>';
 }
-function tipHTML(t){ t=String(t||''); if(!t) return ''; const seg=t.split(' · '); let loc='', col='';
+function tipHTML(t){ t=String(t||''); if(!t) return ''; const seg=t.split(' · ');
+  const take=(pre,cls)=>{ const o=[]; for(let i=seg.length-1;i>=0;i--) if(seg[i].startsWith(pre)) o.unshift(seg.splice(i,1)[0]); return o.map(x=>'<div class="tkl '+cls+'">'+esc(x)+'</div>').join(''); };
+  const q=take('🔢','q'), ai=take('🤖','ai'), pg=take('💾','pg'), tl=take('🧰','tl'); let loc='', col='';
   if(seg[0]&&seg[0].startsWith('📍')) loc=seg.shift().replace(/^📍\s*/,'');
   while(seg[0]&&(seg[0].startsWith('🎨')||(col&&/^skip if/i.test(seg[0])))) col+=(col?' · ':'')+seg.shift().replace(/^🎨\s*/,'');
-  return (loc?'<div class="loc">📍 '+esc(loc)+'</div>':'')+(col?'<div class="col">🎨 '+esc(col)+'</div>':'')+(seg.length&&seg.join('').trim()?'<div class="tip">💡 '+esc(seg.join(' · '))+'</div>':''); }
+  return q+ai+(loc?'<div class="loc">📍 '+esc(loc)+'</div>':'')+(col?'<div class="col">🎨 '+esc(col)+'</div>':'')+pg+tl+(seg.length&&seg.join('').trim()?'<div class="tip">💡 '+esc(seg.join(' · '))+'</div>':''); }
+let TKN={}; function tkNum(c,p){ return TKN[key(c.car_id,p.part)]||''; }
 // COLOR: the 🎨 line in the tip says which interior colors sell for this part ("Pull if Gray or Tan · skip if Brown or Black")
 const COLS=[['Black','⚫'],['Gray','🩶'],['Tan','🟫'],['Brown','🟤'],['Other','🎨']]; const openWC={}, openQ={}; const MULTI=/head ?rest|center cap/i;
 function colRule(p){ const seg=String(p.tip||'').split(' · '); const i=seg.findIndex(x=>x.startsWith('🎨')); if(i<0) return null;
@@ -137,7 +147,7 @@ function partHTML(c,p){
   const chooser=!s&&cr&&openWC[k]?'<div class="wcq">What color is it?<div class="chips">'+COLS.map(([n,e])=>'<button class="chip" data-pc="'+n+'" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'">'+e+' '+n+'</button>').join('')+'</div></div>':'';
   const act=s?'<div class="state '+(wc?'gone':gq?'got':s==='seen'?'got':s)+'">'+lab[s]+'<button data-a="undo" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Undo</button></div>'
     :'<div class="btns"><button class="got" '+(multi?'data-q="1"':'data-a="got"')+' data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Got it</button><button class="gone" data-a="gone" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Gone</button><button class="dmg" data-a="damaged" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Damaged</button><button class="seen" data-a="seen" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Seen — no time</button>'+(cr?'<button class="wc" data-wc="1" data-c="'+c.car_id+'" data-p="'+esc(p.part)+'"'+(busy[k]?' disabled':'')+'>Wrong color</button>':'')+'</div>'+chooser+qch;
-  return '<div class="pt'+(s?' marked':'')+'"><div class="ph">'+ph+'<div><div class="pn">'+esc(p.part)+'</div><div class="pm">~'+Math.round(p.min||0)+' min · you get '+money(p.fee)+'</div></div></div>'+tipHTML(p.tip)+act+snapHTML(c,p,s)+'</div>';
+  return '<div class="pt tk'+(s?' marked':'')+'"><div class="tkh"><span>Order <b>#'+tkNum(c,p)+'</b></span><span>Row '+esc(c.row||'?')+'</span></div><div class="ph">'+ph+'<div><div class="pn">'+esc(p.part)+(p.qty>1?' ×'+Number(p.qty):'')+'</div><div class="pm">'+esc(c.car)+'<br>~'+Math.round(p.min||0)+' min · you get '+money(p.fee)+'</div></div></div>'+tipHTML(p.tip)+act+snapHTML(c,p,s)+'</div>';
 }
 // PHOTOS + TAGS: on-car photo before pulling; after Got it, stick ANY printed tag on the part and take the off-car photo with the tag in the shot — the page reads the QR and links it
 function snapHTML(c,p,s){
@@ -175,7 +185,7 @@ setInterval(()=>{ if(!D) return; for(const c of D.cars){ const ta=takenAt(c.car_
 setInterval(async()=>{ if(!D||document.querySelector('.wcq')||Object.keys(busy).some(k=>busy[k])) return; try{ const j=await call({}); if(!j||j.done||!Array.isArray(j.cars)) return;
   const sig=x=>JSON.stringify(x.map(c=>[c.car_id,c.parts.length])); if(sig(j.cars)!==sig(D.cars)){ const nw=j.cars.length-D.cars.length; D.cars=j.cars; D.marks=j.marks||D.marks; render(); if(nw>0) toast(nw+' new car'+(nw>1?'s':'')+' added to your list'); else toast('Your list was updated'); } }catch(e){} },60000);
 function render(){
-  head();
+  head(); TKN={}; let tn=0; for(const c of D.cars) for(const p of c.parts) TKN[key(c.car_id,p.part)]=String(++tn).padStart(3,'0');
   const open=new Set([...document.querySelectorAll('details.car[open]')].map(e=>e.dataset.car));
   $('#mn').innerHTML=(D.cars.length?D.cars.slice().sort((a,b)=>carRank(a)-carRank(b)).map(c=>carHTML(c,open.has(String(c.car_id)))).join(''):'<div class="msg"><b>Nothing here yet.</b>New cars show up by themselves as the scouts send them.</div>')+
     '<div class="donebar"><button id="donebtn">I\'m done for the day</button><div class="dn">Tap when you leave the yard. The list closes for good.</div></div>';
