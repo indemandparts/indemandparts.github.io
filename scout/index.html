@@ -53,6 +53,7 @@ const t=new URLSearchParams(location.search).get('t')||'';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dev=(()=>{ try{ let v=localStorage.getItem('idp_dev'); if(!v){ v=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join(''); localStorage.setItem('idp_dev',v); } return v; }catch(e){ return 'np'+Date.now().toString(36); } })();
+const QTY=/(center cap|lug nut|head ?rest|^wheels?$|^wheel \(|floor mat)/i;
 function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200);}
 let D=null, cur=null, openRow=null, rec=null;
 // the shot list: what to photograph on every car. More than one photo per spot is fine (and better).
@@ -80,6 +81,7 @@ function listHTML(){ const R=new Map(); for(const c of D.cars){ const k=String(c
 function carHTML(c){ const id=c.car_id, S=st(), mi=S.misc||{}, novin=(id+'|novin') in mi, vinT=mi[id+'|vin']||'', dr=mi[id+'|drive']||'', stat=rec.status;
   const shot=([k,t,h])=>{ const n=shots(id,k), need=k==='vin'&&!novin&&!vinT&&!n; return '<label class="shot'+(n?' ok':need?' need':'')+'">'+(n?'✓ ':'📷 ')+esc(t)+(n>1?' ('+n+')':n?'':'')+(h?'<small>'+esc(h)+'</small>':'')+'<input type="file" accept="image/*" capture="environment" hidden data-slot="'+k+'"></label>'; };
   const look=(c.look||[]).map(l=>{ const v=(S.parts||{})[id+'|'+l.part]||''; const loc=String(l.tip||'').split(' · ').find(x=>x.startsWith('📍'));
+    if(QTY.test(l.part)){ const q=((S.qty||{})[id+'|'+l.part]); return '<div class="lk"><b>'+esc(l.part)+'</b> <span class="note">how many?</span>'+(loc?'<div class="loc">'+esc(loc)+'</div>':'')+'<div class="seg">'+[0,1,2,3,4].map(n=>'<button data-qpart="'+esc(l.part)+'" data-qv="'+n+'" class="'+(String(q)===String(n)?'on':'')+'">'+n+'</button>').join('')+'</div></div>'; }
     return '<div class="lk"><b>'+esc(l.part)+'</b>'+(loc?'<div class="loc">'+esc(loc)+'</div>':'')+'<div class="seg">'+[['there','✓ There'],['ground','🟢 On ground'],['gone','✗ Gone']].map(([k,t2])=>'<button data-part="'+esc(l.part)+'" data-pv="'+k+'" class="'+(v===k?'on':'')+'">'+t2+'</button>').join('')+'</div></div>'; }).join('');
   return '<button class="big gray" id="back">◀ Row '+esc(c.row)+'</button><div class="card" style="margin-top:10px"><h2>Row '+esc(c.row)+' · '+esc(c.car)+'</h2><div class="note">'+(c.days!=null?esc(c.days)+' days on yard':'')+'</div>'+
    '<div class="two" style="margin-top:10px"><button class="big gray" style="margin:0" id="nofind">🔍 Can\'t find it</button><button class="big gray" style="margin:0" id="taken">⏳ Someone\'s on it</button></div></div>'+
@@ -106,6 +108,7 @@ function wire(c){ const m=$('#mn'); const on=(sel,f)=>{ for(const x of m.querySe
   on('#taken',()=>{ send({act:'taken',car_id:id}); D.state.st[id]='taken'; toast('Moved to the end — come back later'); cur=null; render(); });
   on('[data-st]',x=>{ rec.status=x.dataset.st; send({act:'status',car_id:id,val:rec.status}); render(); });
   on('[data-dr]',x=>{ send({act:'drive',car_id:id,val:x.dataset.dr}); D.state.misc[id+'|drive']=x.dataset.dr; render(); });
+  on('[data-qv]',x=>{ send({act:'qty',car_id:id,part:x.dataset.qpart,val:x.dataset.qv}); (D.state.qty=D.state.qty||{})[id+'|'+x.dataset.qpart]=x.dataset.qv; render(); });
   on('[data-pv]',x=>{ send({act:'part',car_id:id,part:x.dataset.part,val:x.dataset.pv}); D.state.parts[id+'|'+x.dataset.part]=x.dataset.pv; render(); });
   on('#novin',()=>{ send({act:'novin',car_id:id,val:'1'}); D.state.misc[id+'|novin']='1'; render(); });
   const vin=$('#vin'); if(vin) vin.onchange=()=>{ const v=vin.value.toUpperCase().replace(/[^A-HJ-NPR-Z0-9]/g,''); if(v.length===17){ send({act:'vin',car_id:id,val:v}); D.state.misc[id+'|vin']=v; toast('VIN saved'); } else toast('A VIN is 17 characters — no I, O or Q'); };
